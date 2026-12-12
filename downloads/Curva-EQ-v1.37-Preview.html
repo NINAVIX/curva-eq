@@ -1,0 +1,4888 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  /><title>Curva EQ</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b10;
+      --card: #11171f;
+      --line: #242d38;
+      --text: #e8eef5;
+      --muted: #8d9caa;
+      --cyan: #a4f4de;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font:
+        14px system-ui,
+        sans-serif;
+      letter-spacing: 0.1px;
+    }
+    main {
+      max-width: 560px;
+      margin: auto;
+      padding: 26px 22px 40px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    small,
+    .label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -1px;
+      margin: 6px 0;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #161e28;
+      color: var(--text);
+      border-radius: 14px;
+      min-height: 46px;
+      padding: 10px 16px;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+    }
+    .icon {
+      border-radius: 50%;
+      width: 46px;
+      padding: 0;
+      font-size: 20px;
+    }
+    .hero {
+      margin-top: 24px;
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 75% 30%, #23433e80, transparent 65%),
+        linear-gradient(145deg, #19232c, #10161e);
+      overflow: hidden;
+      min-height: 232px;
+    }
+    .hero h2 {
+      font-size: 30px;
+      line-height: 1.13;
+      letter-spacing: -1.2px;
+      margin: 13px 0;
+    }
+    .hero svg {
+      position: absolute;
+      right: -4px;
+      top: 24px;
+      width: 210px;
+      height: 190px;
+      opacity: 0.88;
+      transform: rotate(15deg);
+    }
+    .hero .copy {
+      position: relative;
+      z-index: 1;
+      width: 58%;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--cyan);
+      font-size: 11px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+    }
+    .route {
+      font-size: 11px;
+      color: #a3b6bd;
+      max-width: 200px;
+      overflow-wrap: anywhere;
+      margin-top: 18px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 26px 0 16px;
+    }
+    h3 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+    .accent {
+      color: var(--cyan);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 19px;
+      border-radius: 22px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .switch {
+      width: 48px;
+      min-height: 28px;
+      height: 28px;
+      padding: 3px;
+      background: #33433e;
+      border: none;
+      flex-shrink: 0;
+    }
+    .switch:after {
+      content: "";
+      display: block;
+      background: var(--cyan);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin-left: 20px;
+    }
+    .switch[aria-checked="false"] {
+      background: #303642;
+    }
+    .switch[aria-checked="false"]:after {
+      margin-left: 0;
+      background: #a3adba;
+    }
+    .sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 5px;
+    }
+    .plot {
+      height: 80px;
+      margin: 16px -4px 10px;
+    }
+    .plot svg {
+      width: 100%;
+      height: 100%;
+    }
+    .bands {
+      display: flex;
+      gap: 8px;
+      justify-content: space-around;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+    .band {
+      min-width: 40px;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .band output {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+    }
+    .bands input[type="range"] {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      height: 128px;
+      width: 24px;
+      accent-color: var(--cyan);
+      margin: 0;
+    }
+    .band label {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .scale {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      margin-top: 16px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .preset {
+      text-align: left;
+      padding: 17px;
+      min-height: 82px;
+      background: #10161e;
+    }
+    .preset.selected {
+      border-color: #83c8b5;
+      background: #172b29;
+    }
+    .preset span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .preset b {
+      font-weight: 500;
+    }
+    .wide {
+      width: 100%;
+      margin-top: 12px;
+    }
+    .primary {
+      background: var(--cyan);
+      color: #0b201b;
+      border: 0;
+      font-weight: 650;
+    }
+    .notice {
+      padding: 14px 0;
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .status {
+      font-size: 12px;
+      color: var(--cyan);
+    }
+    dialog {
+      background: #141d26;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      width: 90%;
+      max-width: 430px;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #000b;
+    }
+    dialog input {
+      width: 100%;
+      padding: 14px;
+      margin: 18px 0;
+      background: #080b10;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: white;
+      font: inherit;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: #6d818c;
+      font-size: 10px;
+      letter-spacing: 1.8px;
+    }
+    #customList {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .customRow {
+      display: flex;
+      gap: 8px;
+    }
+    .customRow button:first-child {
+      flex: 1;
+      text-align: left;
+    }
+    .toast {
+      min-height: 18px;
+      color: var(--cyan);
+      font-size: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 700px) {
+      main {
+        padding-top: 40px;
+      }
+    }
+    .device-status {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .device-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 11px;
+      border: 1px solid #3c655b;
+      border-radius: 11px;
+      background: #10251fee;
+      color: var(--cyan);
+      font-size: 11px;
+    }
+    .device-pill.off {
+      border-color: #4c535e;
+      color: #b0bbc7;
+      background: #161d25ee;
+    }
+    .battery-icon {
+      width: 21px;
+      height: 11px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 2px;
+      position: relative;
+    }
+    .battery-icon:after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 3px;
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+    }
+    .battery-fill {
+      height: 5px;
+      background: currentColor;
+      max-width: 100%;
+    }
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .preview-controls button {
+      min-height: 30px;
+      font-size: 10px;
+      padding: 5px 9px;
+    }
+    .preview-controls small {
+      font-size: 8px;
+    }
+    .hero {
+      min-height: 265px;
+    }
+
+    :root {
+      --button: #161e28;
+      --selected: #172b29;
+      --hero: #17232c;
+      --on-accent: #0b201b;
+      --glow: #53c7aa;
+      --glass: rgba(17, 23, 31, 0.76);
+      --glass-edge: #446057;
+    }
+    :root[data-theme="aurora"] {
+      --bg: #080f1c;
+      --card: #111e31;
+      --line: #293c57;
+      --text: #edf4ff;
+      --muted: #9aafca;
+      --cyan: #a4d6ff;
+      --button: #192b43;
+      --selected: #203d59;
+      --hero: #142b43;
+      --on-accent: #0a2135;
+      --glow: #459df0;
+      --glass: rgba(17, 30, 49, 0.76);
+      --glass-edge: #456d8e;
+    }
+    :root[data-theme="dusk"] {
+      --bg: #110b1b;
+      --card: #21162e;
+      --line: #463254;
+      --text: #f6efff;
+      --muted: #b9a4c9;
+      --cyan: #dec0ff;
+      --button: #2c1f3b;
+      --selected: #432c58;
+      --hero: #302044;
+      --on-accent: #2a123c;
+      --glow: #b272ee;
+      --glass: rgba(33, 22, 46, 0.76);
+      --glass-edge: #78588c;
+    }
+    :root[data-theme="daylight"] {
+      color-scheme: light;
+      --bg: #edf3f1;
+      --card: #ffffff;
+      --line: #c3d3cd;
+      --text: #182d27;
+      --muted: #50675f;
+      --cyan: #09624c;
+      --button: #e2ece7;
+      --selected: #cce9dc;
+      --hero: #dae9e2;
+      --on-accent: #ffffff;
+      --glow: #60b89a;
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-edge: #adc7bc;
+    }
+    body {
+      min-height: 100vh;
+    }
+    button {
+      background: var(--button);
+    }
+    .preset {
+      background: var(--card);
+    }
+    .preset.selected {
+      border-color: var(--cyan);
+      background: var(--selected);
+    }
+    .primary {
+      background: var(--cyan);
+      color: var(--on-accent);
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 75% 30%, var(--selected), transparent 75%),
+        var(--hero);
+    }
+    .route,
+    footer {
+      color: var(--muted);
+    }
+    dialog {
+      background: var(--card);
+    }
+    dialog input {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .device-pill {
+      background: var(--selected);
+      color: var(--cyan);
+      border-color: var(--line);
+    }
+    .device-pill.off {
+      background: var(--button);
+      color: var(--muted);
+      border-color: var(--line);
+    }
+    .switch {
+      background: var(--selected);
+    }
+    .switch[aria-checked="false"] {
+      background: var(--line);
+    }
+    .switch[aria-checked="false"]:after {
+      background: var(--muted);
+    }
+    #curve {
+      stroke: var(--cyan);
+    }
+    .plot svg > path:first-child {
+      stroke: var(--line);
+    }
+    header svg g {
+      stroke: var(--cyan);
+    }
+    header svg > path {
+      fill: var(--cyan);
+    }
+    header svg > rect {
+      fill: var(--selected);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .appearance {
+      margin-top: 16px;
+    }
+    .appearance summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      min-height: 30px;
+      list-style: none;
+    }
+    .appearance summary::-webkit-details-marker {
+      display: none;
+    }
+    .appearance summary:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 5px;
+      border-radius: 5px;
+    }
+    .appearance summary .label {
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-align: right;
+    }
+    .appearance summary .label:after {
+      content: " ＋";
+    }
+    .appearance[open] summary .label:after {
+      content: " −";
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 18px 0;
+    }
+    .theme-choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      font-size: 12px;
+      min-height: 48px;
+    }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid #78928b;
+      box-shadow: inset 0 0 0 5px var(--swatch-bg);
+      background: var(--swatch-accent);
+      flex-shrink: 0;
+    }
+    .theme-choice[aria-checked="true"] {
+      border-color: var(--cyan);
+      background: var(--selected);
+    }
+    .theme-choice[aria-checked="true"]:after {
+      content: "✓";
+      margin-left: auto;
+      color: var(--cyan);
+    }
+    .glass-row {
+      border-top: 1px solid var(--line);
+      padding-top: 15px;
+    }
+    .glass-row > .switch {
+      position: relative;
+      width: 48px;
+      min-height: 44px;
+      height: 44px;
+      padding: 11px 3px;
+      background: transparent;
+    }
+    .glass-row > .switch:before {
+      content: "";
+      position: absolute;
+      inset: 8px 0;
+      background: var(--selected);
+      border-radius: 14px;
+      z-index: 0;
+    }
+    .glass-row > .switch[aria-checked="false"]:before {
+      background: var(--line);
+    }
+    .glass-row > .switch:after {
+      position: relative;
+    }
+    html.glass body {
+      background-image:
+        radial-gradient(
+          ellipse at 0% 10%,
+          color-mix(in srgb, var(--glow) 25%, transparent),
+          transparent 55%
+        ),
+        radial-gradient(
+          ellipse at 100% 75%,
+          color-mix(in srgb, var(--glow) 18%, transparent),
+          transparent 60%
+        );
+      background-attachment: fixed;
+    }
+    html.glass .card,
+    html.glass .hero,
+    html.glass .preset,
+    html.glass dialog {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(125%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      border-color: var(--glass-edge);
+      box-shadow:
+        inset 0 1px 0 #ffffff18,
+        0 12px 32px #00000012;
+    }
+    html.glass .preset.selected {
+      background: var(--selected);
+      border-color: var(--cyan);
+    }
+    @supports not (
+      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+    ) {
+      html.glass .card,
+      html.glass .preset,
+      html.glass dialog {
+        background: var(--card);
+      }
+      html.glass .hero {
+        background: var(--hero);
+      }
+    }
+
+    :root[data-theme="amoled"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --card: #090909;
+      --line: #292929;
+      --text: #f5f5f7;
+      --muted: #a0a0aa;
+      --cyan: #e1fff4;
+      --button: #161618;
+      --selected: #20322c;
+      --hero: #0c0e0e;
+      --on-accent: #071a12;
+      --glow: #91ddbd;
+      --glass: rgba(24, 26, 26, 0.4);
+      --glass-edge: #4a514f;
+    }
+    main {
+      position: relative;
+      isolation: isolate;
+      padding-bottom: 88px;
+    }
+    .product-photo {
+      position: absolute;
+      right: 2px;
+      top: 8px;
+      width: 56%;
+      height: 215px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 15px #0008);
+      transform: rotate(8deg);
+      z-index: 0;
+    }
+    .hero .copy {
+      width: 55%;
+    }
+    .hero h2 {
+      font-size: 29px;
+    }
+    .hero .tag {
+      font-size: 9px;
+    }
+    .hero {
+      min-height: 275px;
+    }
+    .hero:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--hero), transparent 85%);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero .copy,
+    .hero .device-status,
+    .hero .preview-controls {
+      position: relative;
+      z-index: 2;
+    }
+    #help {
+      position: fixed;
+      right: max(20px, calc((100vw - 560px) / 2 + 22px));
+      bottom: 24px;
+      z-index: 12;
+      border-radius: 50%;
+      height: 52px;
+      width: 52px;
+      font-size: 23px;
+      font-weight: 500;
+      box-shadow: 0 8px 26px #0003;
+    }
+    .movie-card {
+      margin: 20px 0 14px;
+    }
+    .movie-card label {
+      display: block;
+      margin: 15px 0 8px;
+    }
+    select {
+      font: inherit;
+      color: var(--text);
+      background: var(--button);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      min-height: 48px;
+      padding: 10px 14px;
+      max-width: 100%;
+      width: 100%;
+      color-scheme: inherit;
+    }
+    select:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    .fetch-row {
+      margin-top: 12px;
+      gap: 8px;
+    }
+    .fetch-row select {
+      width: 46%;
+      font-size: 12px;
+    }
+    .fetch-row button {
+      flex: 1;
+      font-size: 12px;
+      padding: 10px;
+    }
+    .help-section {
+      margin-top: 16px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+    .help-section summary {
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 7px 0;
+    }
+    .help-section p,
+    .help-section li {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .help-section a {
+      color: var(--cyan);
+      overflow-wrap: anywhere;
+    }
+    .help-section ul {
+      padding-left: 20px;
+    }
+    #helpDialog {
+      max-height: 85dvh;
+      overflow: auto;
+    }
+    #helpDialog .icon {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .theme-grid .theme-choice:first-child {
+      grid-column: 1/-1;
+    }
+    html.glass body {
+      background-image:
+        radial-gradient(
+          ellipse at 4% 16%,
+          color-mix(in srgb, var(--glow) 45%, transparent),
+          transparent 53%
+        ),
+        radial-gradient(ellipse at 96% 45%, #9a75d844, transparent 50%),
+        radial-gradient(
+          ellipse at 30% 90%,
+          color-mix(in srgb, var(--glow) 30%, transparent),
+          transparent 55%
+        );
+    }
+    html.glass[data-theme="amoled"] body {
+      background: #000;
+    }
+    html.glass .card,
+    html.glass .hero,
+    html.glass .preset,
+    html.glass dialog,
+    html.glass #help {
+      position: relative;
+      isolation: isolate;
+      background:
+        linear-gradient(
+          135deg,
+          #ffffff13,
+          transparent 35%,
+          #ffffff05 68%,
+          #ffffff16
+        ),
+        var(--glass);
+      border: 1px solid var(--glass-edge);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      box-shadow:
+        inset 0 1px 0 #ffffff55,
+        inset 1px 0 0 #ffffff20,
+        inset 0 -1px 0 #ffffff15,
+        0 12px 36px #00000028;
+    }
+    html.glass #help {
+      position: fixed;
+    }
+    html.glass .card:before,
+    html.glass .hero:before,
+    html.glass .preset:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        125deg,
+        #ffffff18,
+        transparent 25%,
+        transparent 75%,
+        #ffffff0a
+      );
+      pointer-events: none;
+      z-index: -1;
+    }
+    html.glass .preset.selected {
+      background:
+        linear-gradient(135deg, #ffffff1a, transparent), var(--selected);
+      border-color: var(--cyan);
+    }
+    html.glass select,
+    html.glass button:not(.primary):not(.switch) {
+      background-color: color-mix(in srgb, var(--button) 58%, transparent);
+    }
+    html.glass select option {
+      background: var(--card);
+      color: var(--text);
+    }
+    html.glass .device-pill {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @supports not (
+      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+    ) {
+      html.glass .card,
+      html.glass .preset,
+      html.glass dialog {
+        background: var(--card);
+      }
+    }
+    @media (max-width: 370px) {
+      h1 {
+        font-size: 21px;
+      }
+      .hero {
+        padding: 19px;
+      }
+      .hero h2 {
+        font-size: 26px;
+      }
+      .device-pill {
+        font-size: 10px;
+        padding: 8px;
+      }
+      .hero .tag {
+        font-size: 8px;
+      }
+    }
+
+    .app-header {
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: linear-gradient(120deg, var(--button), var(--card));
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+    .app-brand-icon {
+      display: block;
+      width: 48px;
+      height: 48px;
+      flex: none;
+      border-radius: 13px;
+    }
+    .app-brand h1 {
+      margin: 0;
+      font-size: clamp(23px, 6.4vw, 30px);
+      font-weight: 750;
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+    }
+    html.glass .app-header {
+      background:
+        linear-gradient(120deg, #ffffff10, transparent 65%), var(--lens-tint);
+      box-shadow: inset 0 1px 0 #ffffff38;
+    }
+    html.glass[data-theme="daylight"] {
+      --glass: rgba(255, 255, 255, 0.52);
+    }
+    html.glass[data-theme="midnight"] {
+      --glass: rgba(17, 23, 31, 0.4);
+    }
+    html.glass[data-theme="aurora"] {
+      --glass: rgba(17, 30, 49, 0.42);
+    }
+    html.glass[data-theme="dusk"] {
+      --glass: rgba(33, 22, 46, 0.42);
+    }
+
+    /* Interactive glass controls: the effect follows the user's glass switch. */
+    :root {
+      --control-glass: rgba(255, 255, 255, 0.07);
+      --control-rim: rgba(255, 255, 255, 0.24);
+      --control-shine: rgba(255, 255, 255, 0.32);
+      --thumb-glass: rgba(237, 255, 249, 0.75);
+    }
+    :root[data-theme="daylight"] {
+      --control-glass: rgba(255, 255, 255, 0.32);
+      --control-rim: rgba(255, 255, 255, 0.82);
+      --control-shine: rgba(255, 255, 255, 0.88);
+      --thumb-glass: rgba(255, 255, 255, 0.82);
+    }
+    button,
+    summary,
+    .bands input[type="range"] {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button {
+      transition:
+        transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1.4),
+        box-shadow 0.18s,
+        background 0.18s;
+    }
+    button:disabled {
+      transform: none !important;
+    }
+    html.glass button:not(.switch),
+    html.glass .picker-trigger {
+      position: relative;
+      isolation: isolate;
+      border-radius: 24px;
+      border: 1px solid var(--control-rim);
+      background:
+        radial-gradient(
+          ellipse at var(--pointer-x, 25%) var(--pointer-y, 0%),
+          var(--control-shine),
+          transparent 65%
+        ),
+        linear-gradient(165deg, #ffffff16, #ffffff03 55%, #ffffff16),
+        var(--control-glass) !important;
+      color: var(--text);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      box-shadow:
+        inset 0 1px 0 #ffffff70,
+        inset 1px 0 0 #ffffff24,
+        inset 0 -1px 0 #ffffff20,
+        0 5px 14px #0000001c;
+    }
+    html.glass button:not(.switch):active,
+    html.glass button.press-glass:not(.switch) {
+      transform: scale(0.965);
+      box-shadow:
+        inset 0 2px 8px #00000018,
+        inset 0 1px 0 #ffffff90,
+        0 2px 6px #00000016;
+    }
+    html.glass button.primary:not(.switch) {
+      background:
+        radial-gradient(
+          ellipse at var(--pointer-x, 25%) 0%,
+          #ffffff77,
+          transparent 65%
+        ),
+        linear-gradient(160deg, #ffffff20, transparent),
+        color-mix(in srgb, var(--cyan) 80%, transparent) !important;
+      color: var(--on-accent) !important;
+      border-color: var(--control-rim);
+    }
+    html.glass .preset {
+      border-radius: 22px;
+      min-height: 86px;
+    }
+    html.glass .preset.selected,
+    html.glass .theme-choice[aria-checked="true"],
+    html.glass .picker-option[aria-checked="true"] {
+      border-color: var(--cyan);
+      background:
+        radial-gradient(ellipse at 25% 0%, #ffffff33, transparent 70%),
+        color-mix(in srgb, var(--selected) 65%, transparent) !important;
+      box-shadow:
+        inset 0 1px 0 #ffffff80,
+        0 0 0 1px color-mix(in srgb, var(--cyan) 30%, transparent),
+        0 5px 14px #00000020;
+    }
+    html.glass #help,
+    html.glass .icon {
+      border-radius: 50%;
+    }
+    html.glass #help {
+      position: fixed;
+      box-shadow:
+        inset 0 1px 0 #ffffffaa,
+        inset 0 -1px 2px #ffffff44,
+        0 8px 22px #0004;
+    }
+    /* Bigger hit area around the compact, refractive switch track. */
+    .switch {
+      position: relative;
+      min-height: 44px;
+      height: 44px;
+      width: 52px;
+      padding: 11px 3px;
+      background: transparent !important;
+      overflow: visible;
+      touch-action: manipulation;
+    }
+    .switch:before {
+      content: "";
+      position: absolute;
+      inset: 8px 0;
+      border-radius: 18px;
+      background: var(--selected);
+    }
+    .switch:after {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      margin-left: 24px;
+      transition:
+        margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 0.16s,
+        box-shadow 0.16s;
+    }
+    .switch[aria-checked="false"]:before {
+      background: var(--line);
+    }
+    .switch[aria-checked="false"]:after {
+      margin-left: 0;
+    }
+    .glass-row > .switch {
+      width: 52px;
+    }
+    .glass-row > .switch:before {
+      inset: 8px 0;
+    }
+    html.glass .switch:before {
+      border: 1px solid var(--control-rim);
+      background:
+        linear-gradient(160deg, #ffffff33, transparent 55%),
+        color-mix(in srgb, var(--cyan) 33%, transparent);
+      box-shadow:
+        inset 0 1px 3px #0002,
+        inset 0 1px 0 #ffffff66;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    html.glass .switch[aria-checked="false"]:before {
+      background:
+        linear-gradient(160deg, #ffffff18, transparent), var(--control-glass);
+    }
+    html.glass .switch:after {
+      background: linear-gradient(155deg, #ffffff, #ffffff77);
+      box-shadow:
+        inset 0 1px 0 white,
+        inset 0 -1px 2px #ffffff88,
+        0 2px 5px #0005;
+      border: 1px solid #ffffff88;
+    }
+    html.glass .switch:active:after {
+      width: 25px;
+    }
+    html.glass .switch[aria-checked="true"]:active:after {
+      margin-left: 21px;
+    }
+    /* Android WebView range controls keep native keyboard/touch behavior. */
+    html.glass .bands input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      width: 34px;
+      height: 136px;
+      outline-offset: 5px;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    html.glass .bands input[type="range"]::-webkit-slider-runnable-track {
+      width: 8px;
+      height: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--control-rim);
+      background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--cyan) 65%, transparent) 0%,
+        color-mix(in srgb, var(--cyan) 65%, transparent) var(--level, 50%),
+        var(--control-glass) var(--level, 50%),
+        var(--control-glass) 100%
+      );
+      box-shadow:
+        inset 1px 0 2px #ffffff38,
+        inset -1px 0 3px #0003;
+    }
+    html.glass .bands input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 30px;
+      height: 22px;
+      margin-left: -12px;
+      border-radius: 13px;
+      border: 1px solid #ffffffb3;
+      background:
+        radial-gradient(ellipse at 30% 12%, #ffffffed, transparent 65%),
+        linear-gradient(150deg, #ffffff80, #ffffff18), var(--thumb-glass);
+      box-shadow:
+        inset 0 1px 0 white,
+        inset 0 -2px 3px #ffffff55,
+        0 2px 7px #0005;
+      transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+    }
+    html.glass .bands input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.14);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 3px 10px #0006,
+        0 0 0 5px color-mix(in srgb, var(--cyan) 12%, transparent);
+    }
+    html.glass .bands input[type="range"]::-moz-range-track {
+      width: 8px;
+      border-radius: 10px;
+      background: var(--control-glass);
+      border: 1px solid var(--control-rim);
+    }
+    html.glass .bands input[type="range"]::-moz-range-progress {
+      width: 8px;
+      border-radius: 10px;
+      background: var(--cyan);
+    }
+    html.glass .bands input[type="range"]::-moz-range-thumb {
+      width: 30px;
+      height: 22px;
+      border-radius: 13px;
+      background: var(--thumb-glass);
+      border: 1px solid white;
+      box-shadow: 0 2px 6px #0004;
+    }
+    html.glass .band output {
+      padding: 5px 8px;
+      border: 1px solid var(--control-rim);
+      border-radius: 12px;
+      background: var(--control-glass);
+      min-width: 44px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 #ffffff30;
+    }
+    .band:focus-within output {
+      color: var(--text);
+      outline: 1px solid var(--cyan);
+    }
+    .picker-trigger {
+      width: 100%;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+    .picker-trigger:after {
+      content: "⌄";
+      font-size: 18px;
+      opacity: 0.7;
+    }
+    .fetch-row .picker-trigger {
+      width: 46%;
+      font-size: 12px;
+    }
+    .picker-trigger span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .picker-trigger[aria-expanded="true"] {
+      outline: 1px solid var(--cyan);
+    }
+    #pickerSheet {
+      inset: auto 0 max(12px, env(safe-area-inset-bottom));
+      margin: 0 auto;
+      width: min(calc(100% - 24px), 520px);
+      max-width: 520px;
+      border-radius: 30px;
+      padding: 18px;
+      max-height: 82dvh;
+      overflow: hidden;
+    }
+    #pickerSheet::backdrop {
+      background: #0006;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--muted);
+      opacity: 0.5;
+      margin: 0 auto 16px;
+    }
+    .picker-options {
+      display: grid;
+      gap: 8px;
+      max-height: 53dvh;
+      overflow: auto;
+      padding: 5px 3px;
+      margin: 14px -3px 0;
+      overscroll-behavior: contain;
+    }
+    .picker-option {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      min-height: 50px;
+    }
+    .picker-option[aria-checked="true"]:after {
+      content: "✓";
+      color: var(--cyan);
+    }
+    html.glass #pickerSheet {
+      background:
+        linear-gradient(145deg, #ffffff20, transparent 45%),
+        color-mix(in srgb, var(--card) 54%, transparent);
+      backdrop-filter: blur(35px) saturate(180%);
+      -webkit-backdrop-filter: blur(35px) saturate(180%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      .switch:after,
+      html.glass .bands input[type="range"]::-webkit-slider-thumb {
+        transition: none !important;
+      }
+      html.glass button:active,
+      html.glass .bands input[type="range"]:active::-webkit-slider-thumb {
+        transform: none !important;
+      }
+    }
+
+    /* Keep the primary action legible under all Daylight glass highlights. */
+    html.glass[data-theme="daylight"] button.primary:not(.switch) {
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.12), transparent 65%),
+        #07513f !important;
+      color: #ffffff !important;
+      border-color: #ffffff66;
+    }
+    /* Clear, smoky lenses and specular rims inspired by the supplied Dribbble study. */
+    html.glass {
+      --lens-tint: #12151a54;
+      --lens-edge: #ffffff73;
+      --lens-shadow: #00000045;
+      --lens-pink: #ff637b;
+      --lens-blue: #8296ff;
+      --lens-highlight: #ffffff9c;
+    }
+    html.glass[data-theme="daylight"] {
+      --lens-tint: #f6fffc94;
+      --lens-edge: #ffffffea;
+      --lens-shadow: #24443d24;
+      --lens-pink: #d77590;
+      --lens-blue: #627bd5;
+      --lens-highlight: #ffffffeb;
+    }
+    html.glass body {
+      isolation: isolate;
+      background-image: none;
+    }
+    html.glass .card,
+    html.glass .hero,
+    html.glass dialog,
+    html.glass #pickerSheet {
+      border-radius: 30px;
+      border: 1px solid #ffffff28;
+      background:
+        radial-gradient(
+          ellipse at 100% 100%,
+          color-mix(in srgb, var(--lens-blue) 9%, transparent),
+          transparent 48%
+        ),
+        radial-gradient(ellipse at 0% 0%, #ffffff09, transparent 55%),
+        var(--lens-tint);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      box-shadow:
+        inset 0 1px 1px #ffffff55,
+        inset 1px 0 1px #ffffff16,
+        inset 0 -1px 1px #ffffff12,
+        0 18px 48px var(--lens-shadow);
+    }
+    html.glass .card:before,
+    html.glass .hero:before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      z-index: 0;
+      pointer-events: none;
+      background: conic-gradient(
+        from 115deg,
+        transparent 0%,
+        var(--lens-edge) 13%,
+        transparent 27%,
+        #ffffff12 43%,
+        var(--lens-edge) 61%,
+        transparent 76%,
+        #ffffff30 91%,
+        transparent
+      );
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+    html.glass button:not(.switch),
+    html.glass .picker-trigger {
+      border-radius: 999px;
+      border: 1px solid #ffffff24;
+      background:
+        radial-gradient(
+          ellipse at var(--pointer-x, 18%) var(--pointer-y, 0%),
+          #ffffff13,
+          transparent 58%
+        ),
+        linear-gradient(178deg, #ffffff0d, transparent 45%, #ffffff06),
+        var(--lens-tint) !important;
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      box-shadow:
+        inset 0 1px 1px #ffffff4d,
+        inset 0 -1px 1px #ffffff13,
+        0 4px 12px #00000016;
+      transition:
+        transform 0.24s cubic-bezier(0.18, 0.8, 0.28, 1.2),
+        box-shadow 0.24s,
+        background 0.24s;
+    }
+    html.glass button:not(.switch):before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--rim-angle, 110deg),
+        transparent 0%,
+        #ffffffa0 14%,
+        #ffffff12 29%,
+        transparent 44%,
+        #ffffff90 62%,
+        transparent 80%,
+        #ffffff28
+      );
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+    html.glass button:not(.switch):after {
+      pointer-events: none;
+    }
+    html.glass .picker-trigger:after {
+      position: static;
+    }
+    html.glass .preset {
+      border-radius: 24px;
+    }
+    html.glass .preset.selected,
+    html.glass .theme-choice[aria-checked="true"],
+    html.glass .picker-option[aria-checked="true"] {
+      background:
+        linear-gradient(160deg, #ffffff16, transparent 55%),
+        color-mix(in srgb, var(--selected) var(--surface-opacity), transparent) !important;
+      border-color: color-mix(in srgb, var(--cyan) 42%, transparent);
+      box-shadow:
+        inset 0 1px 1px #ffffff6b,
+        0 0 14px color-mix(in srgb, var(--cyan) 6%, transparent);
+    }
+    html.glass button.primary:not(.switch) {
+      background:
+        linear-gradient(170deg, #ffffff2b, transparent 58%),
+        color-mix(in srgb, var(--cyan) 91%, transparent) !important;
+      color: var(--on-accent) !important;
+      box-shadow:
+        inset 0 1px 1px #ffffffb3,
+        inset 0 -1px 1px #ffffff33,
+        0 5px 18px #0002;
+    }
+    html.glass[data-theme="daylight"] button.primary:not(.switch) {
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.12), transparent 65%),
+        #07513f !important;
+      color: #fff !important;
+    }
+    html.glass button.press-glass:not(.switch),
+    html.glass button:not(.switch):active {
+      transform: scale(0.975);
+      box-shadow:
+        inset 0 1px 4px #ffffff40,
+        inset 0 -1px 1px #ffffff80,
+        0 2px 8px #0002;
+    }
+    html.glass .switch:before {
+      background:
+        linear-gradient(155deg, #ffffff1c, transparent 50%),
+        color-mix(in srgb, var(--cyan) 24%, var(--lens-tint));
+      border: 1px solid #ffffff45;
+      box-shadow:
+        inset 0 1px 2px #0005,
+        inset 0 -1px 1px #ffffff30;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    html.glass .switch[aria-checked="false"]:before {
+      background:
+        linear-gradient(160deg, #ffffff0e, transparent), var(--lens-tint);
+    }
+    html.glass .switch:after {
+      background:
+        radial-gradient(ellipse at 30% 6%, #ffffffb0, transparent 52%),
+        linear-gradient(150deg, #ffffff40, #ffffff09 55%, #ffffff50),
+        color-mix(in srgb, var(--cyan) 26%, #b6c8c23b);
+      border: 1px solid #ffffffa0;
+      box-shadow:
+        inset 0 1px 1px #fff,
+        inset 0 -1px 2px #ffffff8c,
+        0 2px 6px #0005;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    html.glass .bands input[type="range"]::-webkit-slider-thumb {
+      width: 32px;
+      height: 24px;
+      margin-left: -13px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 26% 3%, #ffffffc0, transparent 45%),
+        linear-gradient(155deg, #ffffff28, #ffffff0c 48%, #ffffff60),
+        color-mix(in srgb, var(--cyan) 23%, #abbec347);
+      border: 1px solid #ffffffb0;
+      box-shadow:
+        inset 0 1px 1px #fff,
+        inset 0 -2px 2px #ffffff88,
+        0 2px 8px #0006;
+    }
+    html.glass .band output {
+      border-color: #ffffff24;
+      background: var(--lens-tint);
+      box-shadow: inset 0 1px 0 #ffffff35;
+    }
+    html.glass #pickerSheet {
+      border-radius: 34px;
+      background:
+        linear-gradient(145deg, #ffffff09, transparent 50%), var(--lens-tint);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+    }
+    html.glass #pickerSheet::backdrop {
+      background: #0004;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    html.glass .picker-option {
+      border-radius: 19px;
+    }
+    html.glass[data-theme="daylight"] .card,
+    html.glass[data-theme="daylight"] .hero {
+      border-color: #ffffffad;
+    }
+    html.glass[data-theme="daylight"] button:not(.primary):not(.switch) {
+      background:
+        linear-gradient(165deg, #ffffffa0, #ffffff38), var(--lens-tint) !important;
+    }
+    @supports not (
+      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+    ) {
+      html.glass .card,
+      html.glass .hero,
+      html.glass dialog,
+      html.glass #pickerSheet {
+        background: var(--card);
+      }
+      html.glass button:not(.primary):not(.switch) {
+        background: var(--button) !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.glass button {
+        transition: none !important;
+      }
+      html.glass button.press-glass:not(.switch) {
+        transform: none !important;
+      }
+    }
+
+    .transparency-control {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .transparency-control label {
+      font-size: 13px;
+    }
+    .transparency-control output {
+      font-size: 12px;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .transparency-control:has(input:disabled) {
+      opacity: 0.5;
+    }
+    #glassTransparency {
+      display: block;
+      writing-mode: horizontal-tb;
+      direction: ltr;
+      width: 100%;
+      height: 44px;
+      margin: 6px 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      accent-color: var(--cyan);
+      touch-action: pan-y;
+      cursor: pointer;
+    }
+    #glassTransparency:disabled {
+      cursor: default;
+    }
+    #glassTransparency::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 8px;
+      background: linear-gradient(
+        to right,
+        var(--cyan) var(--transparency-progress, 65%),
+        var(--line) var(--transparency-progress, 65%)
+      );
+    }
+    #glassTransparency::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 25px;
+      height: 25px;
+      margin-top: -9px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--cyan);
+      box-shadow: 0 2px 5px #0004;
+    }
+    #glassTransparency::-moz-range-track {
+      height: 7px;
+      border-radius: 8px;
+      background: var(--line);
+    }
+    #glassTransparency::-moz-range-progress {
+      height: 7px;
+      border-radius: 8px;
+      background: var(--cyan);
+    }
+    #glassTransparency::-moz-range-thumb {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--cyan);
+    }
+    html.glass #glassTransparency::-webkit-slider-thumb {
+      border: 1px solid #ffffffb0;
+      background: linear-gradient(145deg, #ffffffbd, #ffffff26), var(--cyan);
+      box-shadow:
+        inset 0 1px 1px white,
+        0 2px 6px #0004;
+    }
+
+    .sound-tools summary {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      list-style: none;
+    }
+    .tool-range {
+      width: 100%;
+      height: 44px;
+      writing-mode: horizontal-tb;
+      direction: ltr;
+      accent-color: var(--cyan);
+      margin: 6px 0;
+      touch-action: pan-y;
+    }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .comparison-grid button {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .slot-name {
+      min-height: 36px;
+      overflow-wrap: anywhere;
+    }
+    .library-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .library-actions button {
+      font-size: 11px;
+      flex: 1;
+      min-width: 100px;
+    }
+    #presetSearch,
+    #backupText {
+      font: inherit;
+      background: var(--button);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px;
+      width: 100%;
+      min-width: 0;
+    }
+    #backupText {
+      height: 200px;
+      margin: 16px 0;
+      resize: vertical;
+    }
+    #presetSearch:focus-visible,
+    #backupText:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    [aria-pressed="true"] {
+      outline: 1px solid var(--cyan);
+    }
+    #profile {
+      max-width: 56%;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+
+    #categoryPresets .preset[hidden],
+    #expandCategoryPresets[hidden] {
+      display: none !important;
+    }
+    /* One blur per surface, never a stack of per-control offscreen passes. */
+    html.glass .card,
+    html.glass .hero,
+    html.glass dialog {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    html.glass button:not(.switch),
+    html.glass .picker-trigger,
+    html.glass .preset,
+    html.glass .device-pill,
+    html.glass #help,
+    html.glass .switch:before,
+    html.glass .switch:after {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    html.glass #pickerSheet {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html.glass dialog::backdrop,
+    html.glass #pickerSheet::backdrop {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    /* Press animation only changes compositable transforms; material remains static. */
+    button,
+    html.glass button {
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.25, 1);
+    }
+    html.glass .switch:after {
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.25, 1);
+      margin-left: 0;
+      transform: translateX(24px);
+    }
+    html.glass .switch[aria-checked="false"]:after {
+      margin-left: 0;
+      transform: translateX(0);
+    }
+    html.glass .switch[aria-checked="true"]:active:after {
+      margin-left: 0;
+      width: 22px;
+      transform: translateX(24px) scaleX(1.06);
+    }
+    html.glass .switch[aria-checked="false"]:active:after {
+      width: 22px;
+      transform: scaleX(1.06);
+    }
+    html.glass .preset,
+    html.glass .card,
+    html.glass .hero {
+      box-shadow:
+        inset 0 1px 0 #ffffff40,
+        0 4px 12px #0002;
+    }
+    /* Keep the glass tint and reflective rims if a busy interaction misses frames. */
+    html.glass[data-glass-quality="light"] .card,
+    html.glass[data-glass-quality="light"] .hero,
+    html.glass[data-glass-quality="light"] dialog,
+    html.glass[data-glass-quality="light"] #pickerSheet {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      html.glass button,
+      html.glass .switch:after {
+        transition: none !important;
+      }
+    }
+
+    #previewModel {
+      width: auto;
+      min-height: 34px;
+      font-size: 12px;
+    }
+    .hero h2 {
+      overflow-wrap: anywhere;
+    }
+    #phoneModel {
+      overflow-wrap: anywhere;
+    }
+    body {
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+    #help {
+      right: max(
+        calc(20px + env(safe-area-inset-right, 0px)),
+        calc((100vw - 560px) / 2 + 22px)
+      );
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    dialog,
+    #pickerSheet {
+      left: env(safe-area-inset-left, 0px);
+      right: env(safe-area-inset-right, 0px);
+      width: calc(
+        90% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+      );
+    }
+    dialog {
+      top: env(safe-area-inset-top, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
+      max-height: calc(
+        100dvh - env(safe-area-inset-top, 0px) -
+          env(safe-area-inset-bottom, 0px) - 24px
+      );
+    }
+    #helpDialog {
+      max-height: min(
+        85dvh,
+        calc(
+          100dvh - env(safe-area-inset-top, 0px) -
+            env(safe-area-inset-bottom, 0px) - 24px
+        )
+      );
+    }
+    #pickerSheet {
+      top: auto;
+      width: calc(
+        100% - 24px - env(safe-area-inset-left, 0px) -
+          env(safe-area-inset-right, 0px)
+      );
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    :root[data-interface="noise"] {
+      color-scheme: light;
+      --bg: #f5f5f5;
+      --card: #fff;
+      --line: #dce3e8;
+      --text: #263640;
+      --muted: #526772;
+      --cyan: #1457bd;
+      --button: #f1f5f9;
+      --selected: #e6f0ff;
+      --hero: #eef4fc;
+      --on-accent: #fff;
+    }
+    .dashboard-nav {
+      display: none;
+    }
+    [data-interface="noise"] .dashboard-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    [data-interface="noise"] .dashboard-nav button {
+      padding-inline: 6px;
+      font-size: 12px;
+    }
+    [data-interface="noise"] .hero {
+      margin-top: 14px;
+      background: var(--hero);
+      border-radius: 18px;
+    }
+    [data-interface="noise"] .hero::after {
+      opacity: 0;
+    }
+    [data-interface="noise"] .hero .tag,
+    [data-interface="noise"] footer {
+      display: none;
+    }
+    [data-interface="noise"] .card,
+    [data-interface="noise"] dialog {
+      border-radius: 18px;
+    }
+    [data-interface="noise"] .preset,
+    [data-interface="noise"] .picker-trigger {
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    [data-interface="noise"] .primary {
+      background: var(--cyan);
+      color: var(--on-accent);
+    }
+    :root[data-theme="glass"] {
+      --bg: #0b1424;
+      --card: #152237;
+      --line: #364c61;
+      --text: #f2f7ff;
+      --muted: #afc1d4;
+      --cyan: #9bf0e2;
+      --selected: #203d49;
+      --hero: #172d43;
+      --glow: #54b9d6;
+    }
+    :root[data-theme="solar"] {
+      color-scheme: light;
+      --bg: #f8f9f3;
+      --card: #fff;
+      --line: #dfe4d9;
+      --text: #19231b;
+      --muted: #4d5e52;
+      --cyan: #234ab8;
+      --button: #edf0e8;
+      --selected: #eaf4cd;
+      --hero: #eff5dd;
+      --on-accent: #18260b;
+    }
+    [data-theme="solar"] h1,
+    [data-theme="solar"] .hero h2 {
+      font-family: "Aptos Display", system-ui, sans-serif;
+      font-weight: 750;
+      letter-spacing: -0.055em;
+    }
+    [data-theme="solar"] .hero {
+      background: linear-gradient(125deg, #eaf1da, #d9efaa);
+    }
+    [data-theme="solar"] .primary {
+      background: #bef44a;
+      color: #18260b;
+    }
+    [data-theme="solar"] .card {
+      box-shadow: 0 3px 12px #18260b08;
+    }
+    [data-theme="solar"] .preset.selected {
+      border-color: #668b22;
+    }
+    .theme-grid .theme-choice:first-child {
+      grid-column: auto;
+    }
+    .theme-choice {
+      justify-content: flex-start;
+      min-height: 56px;
+    }
+    .theme-choice .swatch {
+      width: 18px;
+      height: 18px;
+    }
+    .hero .copy {
+      width: 58%;
+    }
+    .product-photo {
+      top: 8px;
+      right: 0;
+      width: 49%;
+      height: 210px;
+      transform: none;
+      filter: none;
+    }
+    .product-photo[hidden],
+    .transparency-control[hidden] {
+      display: none;
+    }
+    html.glass body {
+      background-attachment: scroll;
+    }
+    html.glass .card,
+    html.glass .hero {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    html.glass .hero {
+      background: linear-gradient(125deg, #213653, #142a3a);
+    }
+    @media (max-width: 350px) {
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h2 {
+        font-size: 25px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+main>.pane[hidden]{display:none!important}
+body main{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+body main .app-header{margin:0 0 16px;padding:0;min-height:48px}
+body main .app-brand h1{font-size:24px;letter-spacing:-1.2px}
+body main .app-brand-icon{width:38px;height:38px}
+#dock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,510px);display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 6px 28px #0003;padding:6px;z-index:50}
+#dock button,#shortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:650;padding:6px 0;min-width:0;border-radius:19px;min-height:56px}
+#dock button{background:transparent;color:var(--text);border:0;box-shadow:none}
+#dock button[aria-current=page],#start{background:var(--cyan)!important;color:var(--bg)!important}
+#shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#shortcuts button{min-height:68px}
+#shortcuts svg,#now svg{color:var(--cyan)}
+#now{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:12px 0;padding:15px 18px;border-radius:22px;font-size:24px}
+#now span{flex:1;font-size:12px;font-weight:500}
+#now strong{display:block;font-size:16px;margin-top:4px;overflow-wrap:anywhere}
+#now svg{width:30%;overflow:visible}
+html body main .hero{border-radius:28px;padding:20px;min-height:184px;background:linear-gradient(120deg,#111a32,#373779 63%,#7d67df);color:white;isolation:isolate}
+html body main .hero :is(h2,.tag,small,.route){color:#fff}
+html body main .hero .device-pill{background:#10162c;color:white}
+html body main .hero .product-photo{height:146px;width:39%;right:3%;top:6px;transform:rotate(12deg);opacity:1}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 81% 34%,transparent 0 9px,#cbcaff33 10px,transparent 11px);mask-image:linear-gradient(90deg,transparent 30%,black);z-index:-1;pointer-events:none}
+html body main .card{border-radius:24px;padding:18px}
+.pane h3,.pane>h2{letter-spacing:-.7px;font-size:21px}
+#listeningSession{display:flex;flex-direction:column}
+#start{order:-2;margin:0 0 12px;border-radius:16px;min-height:52px}
+#status{order:-1;margin:0 0 16px}
+.pane{animation:enter .2s ease-out}
+@keyframes enter{from{opacity:.4;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.pane{animation:none}}
+</style>
+  <main>
+    <header class="app-header">
+      <div class="app-brand">
+        <img
+          class="app-brand-icon"
+          src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo="
+          alt=""
+          width="48"
+          height="48"
+        />
+        <h1>Curva <span class="accent">EQ</span></h1>
+      </div>
+      <button class="icon" id="help" aria-label="Setup and compatibility">
+        ?
+      </button>
+    </header>
+    <nav id="dock" aria-label="Main"><button data-page="0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Home</button><button data-page="1"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4V11M5 16V20M12 4V7M12 12V20M19 4V13M19 18V20M2 13H8M9 9H15M16 15H22"/></svg>Equalizer</button><button data-page="2"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4V20M9 4V20M14 6L20 20"/></svg>Presets</button><button data-page="3"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12H6L9 4L14 20L17 12H21"/></svg>Settings</button></nav><div class="pane">
+    <section class="hero">
+      <img
+        class="product-photo"
+        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo="
+        alt="Headphone illustration"
+      />
+      <div class="copy">
+        <div class="tag"><span class="dot"></span> AUDIO OUTPUT</div>
+        <h2 id="headsetModel">Airwave Max</h2>
+        <small id="headsetFamily">Noise headphone series</small>
+        <div class="route" id="route">No headphones connected</div>
+      </div>
+      <div class="device-status" aria-live="polite">
+        <span class="device-pill off" id="connectionPill"
+          ><span class="dot" id="connectionDot"></span
+          ><span id="connectionText">Checking connection…</span></span
+        ><span class="device-pill off" id="batteryPill"
+          ><span class="battery-icon"
+            ><span
+              class="battery-fill"
+              id="batteryFill"
+              style="display: block; width: 0%"
+            ></span></span
+          ><span id="batteryText">Battery unavailable</span></span
+        >
+      </div>
+      <div class="preview-controls" id="previewControls">
+        <select id="previewModel" aria-label="Preview headset model">
+          <option>Airwave Max 2</option>
+          <option>Airwave Max 3</option>
+          <option>Airwave Max 4</option>
+          <option selected>Airwave Max 5</option>
+          <option>Airwave Max 6</option>
+          <option>Airwave Max XR</option></select
+        ><small>DESIGN PREVIEW</small
+        ><button id="previewToggle">Show disconnected</button
+        ><button id="previewBattery">Show unknown battery</button>
+      </div>
+      <button
+        id="allowBluetooth"
+        style="position: relative; z-index: 2; margin-top: 10px; display: none"
+      >
+        Allow Bluetooth access
+      </button>
+    </section>
+    <button id="now"><span>Current preset<strong id="currentSound"></strong></span><svg viewBox="0 0 400 80" aria-hidden="true"><path id="mini" fill="none" stroke="currentColor" stroke-width="7"/></svg>›</button><div id="shortcuts"><button data-action="BrowserMusic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5L20 3V16M9 18a3 3 0 1 1-3-3H9M20 16a3 3 0 1 1-3-3H20"/></svg>Music</button><button data-action="BrowserSpeech"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V17H10L5 21V17H4ZM8 10H16"/></svg>Speech</button><button data-action="Dialogue"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM10 9L15 12L10 15Z"/></svg>Cinema</button><button data-action="Bass"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14M9 6V18M14 3V21M19 8V16"/></svg>Bass</button></div><section class="card" id="listeningSession" style="margin-top: 16px">
+      <div class="row">
+        <div>
+          <b>Listening session</b>
+          <div class="sub" id="phoneModel">Android audio</div>
+        </div>
+        <span class="accent">◉</span>
+      </div>
+      <div
+        class="row"
+        style="
+          margin-top: 16px;
+          padding-top: 16px;
+          border-top: 1px solid var(--line);
+        "
+      >
+        <div>
+          <b>System-wide EQ</b>
+          <div class="sub" id="modeStatus">Shared output when supported</div>
+        </div>
+        <button
+          class="switch"
+          id="globalMode"
+          role="switch"
+          aria-label="System-wide EQ"
+          aria-checked="true"
+        ></button>
+      </div>
+      <p class="status" id="status" aria-live="polite">Ready when you are</p>
+      <button class="wide primary" id="start">Start audio engine</button>
+      <div class="row" style="margin-top: 10px">
+        <button id="open" style="flex: 1">Open audio file</button
+        ><button id="play" aria-label="Play or pause local audio">
+          Play / pause
+        </button>
+      </div>
+      <button class="wide" id="bt">Bluetooth settings ↗</button>
+    </section>
+
+    </div><div class="pane" hidden><h2>Settings</h2><details open class="appearance card" id="appearancePanel">
+      <summary>
+        <b>Appearance</b
+        ><span class="label" id="appearanceLabel">Glass Effect</span>
+      </summary>
+      <div class="theme-grid" role="radiogroup" aria-label="Theme">
+        <button
+          class="theme-choice"
+          data-theme-choice="noise"
+          aria-checked="false"
+          role="radio"
+        >
+          <span
+            class="swatch"
+            style="--swatch-bg: #f5f5f5; --swatch-accent: #1457bd"
+          ></span
+          >Noise Audio
+        </button>
+        <button
+          class="theme-choice"
+          data-theme-choice="amoled"
+          aria-checked="false"
+          role="radio"
+        >
+          <span
+            class="swatch"
+            style="--swatch-bg: #000; --swatch-accent: #fff"
+          ></span
+          >Black AMOLED
+        </button>
+        <button
+          class="theme-choice"
+          data-theme-choice="glass"
+          aria-checked="false"
+          role="radio"
+        >
+          <span
+            class="swatch"
+            style="--swatch-bg: #13223c; --swatch-accent: #9bf0e2"
+          ></span
+          >Glass Effect
+        </button>
+        <button
+          class="theme-choice"
+          data-theme-choice="solar"
+          aria-checked="false"
+          role="radio"
+        >
+          <span
+            class="swatch"
+            style="--swatch-bg: #f8f9f3; --swatch-accent: #bef44a"
+          ></span
+          >Solar
+        </button>
+      </div>
+      <div class="transparency-control">
+        <div class="row">
+          <label for="glassTransparency">Glass transparency</label
+          ><output id="transparencyValue" for="glassTransparency">65%</output>
+        </div>
+        <input
+          id="glassTransparency"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="65"
+          aria-describedby="transparencyHint"
+        />
+        <div class="row sub" id="transparencyHint">
+          <span>Solid</span><span>Clear</span>
+        </div>
+      </div>
+    </details>
+    <details open class="card appearance" id="audioFeatures">
+      <summary>
+        <b>Spatial audio &amp; sound</b
+        ><span class="label">AUDIO CONTROLS</span>
+      </summary>
+      <button class="wide" id="openSoundSettings">
+        Open phone sound settings ↗
+      </button>
+      <p class="sub">
+        Available sound effects depend on your phone. Look for Spatial audio,
+        Dolby Atmos, or your manufacturer’s sound controls.
+      </p>
+      <div class="row glass-row" style="margin-top: 16px">
+        <div>
+          <b>Streaming surround</b>
+          <div class="sub" id="streamingSurroundStatus" aria-live="polite">
+            Start the audio engine, then restart playback in a compatible app.
+          </div>
+        </div>
+        <button
+          class="switch"
+          id="streamingSurround"
+          role="switch"
+          aria-label="Streaming surround"
+          aria-checked="false"
+          disabled
+        ></button>
+      </div>
+      <button class="wide" id="bypassForDolby" aria-pressed="false">
+        Bypass Curva EQ
+      </button>
+      <div class="row glass-row" style="margin-top: 16px">
+        <div>
+          <b>Local headphone surround</b>
+          <div class="sub" id="localSurroundStatus" aria-live="polite">
+            Open a local audio file to try surround.
+          </div>
+        </div>
+        <button
+          class="switch"
+          id="localSurround"
+          role="switch"
+          aria-label="Local headphone surround"
+          aria-checked="false"
+          disabled
+        ></button>
+      </div>
+      <h4>YouTube in your browser</h4>
+      <p class="sub">
+        Start the audio engine with System-wide EQ on, then play YouTube in your
+        browser. Effect availability depends on your phone and audio route.
+      </p>
+      <div class="library-actions" aria-label="YouTube browser presets">
+        <button id="quickBrowserMusic">YouTube music</button>
+        <button id="quickBrowserSpeech">YouTube speech</button>
+      </div>
+      <h4>Quick sound modes</h4>
+      <p class="sub">
+        These presets adjust Android audio while the engine is running.
+      </p>
+      <div class="library-actions" aria-label="Quick EQ presets">
+        <button id="quickFlat">Balanced</button>
+        <button id="quickBass">Bass boost</button>
+        <button id="quickTreble">Treble boost</button>
+        <button id="quickVocals">Vocal clarity</button>
+        <button id="quickDialogue">Movie dialogue</button>
+        <button id="quickGaming">Gaming detail</button>
+        <button id="quickCustom">Edit EQ bands</button>
+      </div>
+      <button class="wide" id="headsetControls">Headset controls guide</button>
+    </details>
+    </div><div class="pane" hidden><div class="section-head">
+      <h3>Equalizer</h3>
+      <span class="label" id="profile">BALANCED</span>
+    </div>
+    <section class="card" id="equalizerCard" tabindex="-1">
+      <div class="row">
+        <div>
+          <b>Equalizer</b>
+          <div class="sub" id="engine">Engine stopped</div>
+        </div>
+        <button
+          class="switch"
+          id="power"
+          role="switch"
+          aria-label="Enable equalizer"
+          aria-checked="true"
+        ></button>
+      </div>
+      <div class="plot">
+        <svg
+          viewBox="0 0 400 80"
+          preserveAspectRatio="none"
+          aria-label="Equalizer gain curve"
+        >
+          <path
+            d="M0 40H400 M0 10H400 M0 70H400"
+            stroke="#27323c"
+            stroke-width="1"
+            stroke-dasharray="3 5"
+          />
+          <path
+            id="curve"
+            fill="none"
+            stroke="#a4f4de"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="bands" id="bands"></div>
+      <div class="scale">
+        <span id="range">±12 dB</span
+        ><span id="bandCount">5 BAND · PREVIEW</span
+        ><button
+          id="reset"
+          style="
+            min-height: 24px;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--cyan);
+            font-size: 11px;
+          "
+        >
+          Reset
+        </button>
+      </div>
+    </section>
+    <details class="card sound-tools" style="margin-top: 16px">
+      <summary>
+        <b>Sound tools</b><span class="sub">Strength · headroom · A/B</span>
+      </summary>
+      <label class="row" for="eqStrength" style="margin-top: 18px"
+        ><span>EQ strength</span><output id="strengthValue">100%</output></label
+      ><input
+        class="tool-range"
+        id="eqStrength"
+        type="range"
+        min="0"
+        max="150"
+        step="5"
+        value="100"
+      />
+      <div class="row">
+        <b>Automatic headroom</b
+        ><button
+          class="switch"
+          id="autoHeadroom"
+          role="switch"
+          aria-label="Automatic headroom"
+          aria-checked="true"
+        ></button>
+      </div>
+      <div class="sub" id="gainStatus" role="status"></div>
+      <div class="comparison-grid">
+        <div>
+          <b>A</b>
+          <div class="sub slot-name" id="slotA">Not captured</div>
+          <button id="captureA">Capture A</button
+          ><button id="listenA" disabled>Listen A</button>
+        </div>
+        <div>
+          <b>B</b>
+          <div class="sub slot-name" id="slotB">Not captured</div>
+          <button id="captureB">Capture B</button
+          ><button id="listenB" disabled>Listen B</button>
+        </div>
+      </div>
+    </details>
+    </div><div class="pane" hidden><div class="section-head">
+      <h3>Quick presets</h3>
+      <small>PRESETS</small>
+    </div>
+    <div class="presets" id="presets"></div>
+    <section class="card movie-card">
+      <div class="row">
+        <h3>Sound library</h3>
+        <span class="label" id="libraryCount"></span>
+      </div>
+      <label class="sub" for="presetSearch">Find a sound</label
+      ><input
+        id="presetSearch"
+        type="search"
+        placeholder="Search presets or sources"
+        maxlength="100"
+        autocomplete="off"
+      />
+      <div class="library-actions">
+        <button id="favoritesOnly" aria-pressed="false">
+          ★ Favourites only</button
+        ><button id="favoriteCurrent" aria-pressed="false">
+          ☆ Favourite selected</button
+        ><button id="clearSearch">Clear filters</button>
+      </div>
+      <label class="sub" for="genreSelect">Category / genre</label
+      ><select id="genreSelect">
+        <option value="all">All categories</option>
+        <option value="movies">Movies</option>
+        <option value="music">Music</option>
+        <option value="podcasts">Podcasts &amp; speech</option>
+        <option value="gaming">Gaming</option>
+        <option value="night">Night listening</option>
+        <option value="reference">Reference &amp; tone</option></select
+      ><label class="sub" for="movieSelect">Preset</label
+      ><select id="movieSelect">
+        <option value="">Choose a preset</option>
+      </select>
+      <div class="row fetch-row">
+        <select id="fetchSource" aria-label="Preset source">
+          <option value="all">All sources</option>
+          <option value="easy">EasyEQ</option>
+          <option value="cinema">APO Editor</option>
+          <option value="dialogue">EasyEffects</option></select
+        ><button id="fetchMovies">↻ Fetch presets</button>
+      </div>
+      <button class="wide" id="restoreMovies">Restore bundled presets</button>
+      <div class="sub" id="fetchStatus" role="status">
+        Bundled library · available offline
+      </div>
+    </section>
+    <div class="section-head">
+      <h3 id="categoryPresetTitle">All category presets</h3>
+      <small id="categoryPresetCount"></small>
+    </div>
+    <div class="presets" id="categoryPresets"></div>
+    <button
+      class="wide"
+      id="expandCategoryPresets"
+      aria-expanded="false"
+      aria-controls="categoryPresets"
+      hidden
+    >
+      Show more presets ⌄
+    </button>
+    <p class="sub" id="emptyLibrary" hidden>
+      No matching presets. Try another search or clear the filters.
+    </p>
+    <div id="customList"></div>
+    <button class="wide" id="save">＋ Save custom preset</button
+    ><button class="wide" id="backupPresets">
+      Import / export custom presets
+    </button>
+    </div><div class="toast" id="toast" aria-live="polite"></div>
+    
+  </main>
+  <dialog id="nameDialog">
+    <h3>Keep this sound</h3>
+    <form id="nameForm">
+      <label for="presetName" class="sub">Preset name</label
+      ><input
+        id="presetName"
+        maxlength="32"
+        required
+        placeholder="My late-night mix"
+        autocomplete="off"
+      />
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button
+        ><button class="primary">Save preset</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="helpDialog">
+    <div class="row">
+      <h3>Your listening guide</h3>
+      <button class="icon" id="closeHelp" aria-label="Close guide">×</button>
+    </div>
+    <details open class="help-section">
+      <summary>Quick start &amp; playback</summary>
+      <p>
+        Pair your Airwave Max headphones in Bluetooth settings. Start the audio
+        engine. Shared-output EQ depends on the phone, while session mode
+        depends on the player. If no audio session appears, open an audio file
+        for direct EQ playback. Save a custom preset to keep your sound.
+      </p>
+      <p>
+        In session mode, other apps must expose their Android audio session.
+        System-wide mode can process the shared phone output when the device
+        supports it. This version plays local audio files, not video files. EQ
+        affects the phone session and is not saved into the headphones.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>System-wide and session EQ</summary>
+      <p>
+        System-wide EQ uses Android’s legacy output-mix equalizer. It is enabled
+        by default and processes one shared output effect rather than stacking
+        another EQ onto each player. Switch it off to use compatible players’
+        individual sessions instead.
+      </p>
+      <p>
+        The legacy output-mix API is deprecated and is not guaranteed on every
+        Android phone, firmware, codec or offloaded playback path. If the device
+        rejects it, the app falls back to session mode. Restart playback after
+        switching to session mode so a compatible player can announce its
+        session. Stopping the engine restores the previous global EQ parameters
+        when control is still held.
+      </p>
+      <p>
+        The phone audio engine may round requested gain values. EQ presets are
+        tonal starting points, not measured headphone correction.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Optional phone audio effects</summary>
+      <p id="dolbyAdvice"></p>
+      <p>
+        On phones with Dolby Atmos, use the phone’s own sound settings to change
+        it. Other brands may offer different audio effects. EQ shapes tone; it
+        does not decode Dolby Atmos or create surround sound.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Sound, separation &amp; loudness</summary>
+      <p>
+        Choose Movies, Music, Podcasts &amp; speech, Gaming, Night listening or
+        Reference in Category / genre. All categories shows the entire library.
+        Category changes filter the library dropdown without changing the
+        current sound. The five signature cards stay available in every
+        category. Matching preset cards also appear below the library and mirror
+        its dropdown, including published curves. Each category includes two
+        additional bass options. Bass is a relative tonal tilt with headroom
+        retained, not an amplifier; podcast options warm voices, and night
+        options soften treble without compressing dynamics. Balanced and Dolby
+        Companion remain flat references; Everyday, Bass and Vocals use the
+        revised, gentler tuning. Start with Music · Detail, Movie · Cinema or
+        Podcast · Natural.
+      </p>
+      <p>
+        The library includes every built-in EasyEQ curve, every voicing entry
+        discovered in the APO Editor catalogue and the EasyEffects Movie
+        Dialogue EQ, plus Airwave defaults. There is no ten-preset limit. These
+        are tonal starting points, not measured headphone correction. Published
+        curves are adapted to your Android EQ bands. Positive gain is shifted
+        down to retain relative balance; deep cuts are limited to the engine
+        range. Parametric responses are sampled at ten frequencies and
+        interpolated, so they are approximations.
+      </p>
+      <p>
+        New Airwave defaults use shallower cuts to keep more level and reduce
+        bass masking. EQ cannot unmix instruments, create true channel
+        separation or recover clipped detail. These mild curves preserve more
+        loudness than the older deeply cut presets; they are not a loudness
+        amplifier. Raising system volume remains manual. Published curves keep
+        their headroom rather than removing it for artificial loudness.
+      </p>
+      <p>
+        EasyEffects Movie Dialogue includes other processing upstream; only its
+        EQ is used here. Compression, de-essing, convolution and spatial effects
+        are not reproduced. Night is tonal EQ, not a compressor. These are not
+        measured Noise headphone corrections.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Fetch presets &amp; offline use</summary>
+      <p>
+        Choose All sources or an individual publisher, then Fetch presets. This
+        downloads the published data directly from the repositories below.
+        Successful updates are saved locally; failed sources leave their cached
+        presets intact. Restore bundled presets returns to the included
+        snapshot. No executable remote code is loaded.
+      </p>
+      <p>
+        The Android app needs internet access for refreshes. The HTML preview
+        also needs a browser that permits requests to the public sources. The
+        bundled library works offline.
+      </p>
+    </details>
+    <details class="help-section" id="headsetGuide">
+      <summary>Headphone controls</summary>
+      <div id="max5Controls" hidden>
+        <p>
+          Use the Airwave Max 5 earcup buttons for these settings. Curva EQ
+          cannot read their current state.
+        </p>
+        <ul>
+          <li>
+            <strong>Noise control.</strong> Press ANC once to cycle through
+            noise cancellation, transparency and off.
+          </li>
+          <li>
+            <strong>Adaptive ANC.</strong> Turn on ANC, then hold ANC and Volume
+            + together for one to two seconds.
+          </li>
+          <li>
+            <strong>Headset spatial audio.</strong> Press ANC twice to toggle
+            it. For a listening comparison, switch off the phone’s spatial
+            effects first.
+          </li>
+          <li>
+            <strong>Headset gaming mode.</strong> Hold ANC for about one second
+            to switch between music and low-latency gaming mode.
+          </li>
+          <li>
+            <strong>Dual pairing.</strong> Pair the first device, turn off its
+            Bluetooth, then pair the second device. Turn Bluetooth back on for
+            the first device and reconnect if needed.
+          </li>
+        </ul>
+        <p>
+          Gaming detail changes the EQ curve. ANC strength, head tracking, wear
+          detection and button remapping have no verified app controls for this
+          model.
+        </p>
+      </div>
+      <p id="seriesControls">
+        Check your model’s manual for earcup controls and available features.
+      </p>
+      <p>
+        For a surround comparison, try one spatial effect at a time. Motorola’s
+        Dolby Atmos settings also offer profiles and, where available, Surround
+        virtualizer and Volume leveler. Local headphone surround uses Android’s
+        session effect for audio files playing inside Curva EQ and resets when
+        you open another file or stop the engine. Availability depends on the
+        output and the installed audio effect.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Rendering &amp; refresh rate</summary>
+      <p id="renderStatus">Display-timed animation · adaptive glass</p>
+      <p>
+        Rendering follows the refresh timing supplied by Android and WebView,
+        with no fixed 60/90/120 Hz request. The system controls refresh rate,
+        touch boost and power limits. Nested blur passes are removed. During
+        repeated slow interaction frames, glass keeps its transparency and
+        reflective rims with lighter rendering for the rest of this screen
+        session. There is no permanent animation loop while idle. Audio and
+        preference updates are coalesced during drags, then the final value is
+        flushed on release.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Appearance &amp; glass</summary>
+      <p>
+        AMOLED Black uses a pure-black page background. Choose another theme for
+        a colored canvas. The Glass Effect theme adds translucent buttons,
+        reflective press feedback, lens-like EQ handles, glass switches and
+        rounded preset selection sheets with translucent surfaces and
+        highlights. Controls return to solid styling when disabled. The
+        background has no decorative rings. Use Glass transparency to move from
+        solid material at 0% to clear material at 100%. Text, reflective edges
+        and the primary action remain legible. The slider appears in the Glass
+        Effect theme; its value is kept for next time. Highlights follow touch
+        or pointer movement. Turn it off for opaque panels. Both preferences are
+        saved.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Connection &amp; battery</summary>
+      <p>
+        Allow Bluetooth access to identify Airwave Max series headphones.
+        Classic Bluetooth audio is supported, along with LE Audio on compatible
+        phones. If more than one headset is connected, the card shows the first
+        detected model. Renaming the headphones can prevent automatic name
+        matching. Connection is distinct from the current media route. The app
+        first tries the phone’s cached headphone battery reading, then uses
+        Bluetooth battery broadcasts. Cached access is firmware dependent and
+        may be blocked; if Android supplies no readable value, the percentage
+        remains unavailable. HTML preview connection and battery values are
+        simulated. The app runs on Android 8 and newer with an updated Android
+        System WebView. Local surround requires Android 9 and streaming surround
+        requires Android 13. Each also needs a compatible audio effect and
+        output.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Sound tools &amp; comparing fairly</summary>
+      <p>
+        For a listening check, replay the same short music passage or spoken
+        sentence. Compare EQ on and off at a comfortable, similar perceived
+        volume. Listen for bass masking, clear words and harsh treble. Browser
+        coverage requires an audible check on your phone.
+      </p>
+      <p>
+        EQ strength scales the current curve: 0% is flat, 100% is the original
+        shape and 150% is stronger. The graph shows the applied shape. Presets
+        retain their original frequency points when device bands change. Editing
+        a band creates a custom curve on the displayed bands. Device limits
+        still apply. Automatic headroom subtracts the largest positive band gain
+        before sending the curve to Android. It is sampled-band compensation,
+        not a true preamp, limiter or guarantee against clipping.
+      </p>
+      <p>
+        Capture A, choose another sound, Capture B, then use Listen A / Listen B
+        with the same playing passage. Each slot saves the original source
+        curve, strength and headroom setting. Compare at a comfortable, similar
+        perceived level; there is no automatic loudness matching. Slots survive
+        restarting the app.
+      </p>
+      <p>
+        Search filters the category dropdown and its cards together. Favourites
+        stay on this device. Clear filters resets search and favourite filtering
+        while retaining your category. The original five signature cards remain
+        accessible. Custom backups retain saved source curves across device band
+        layouts; global strength and appearance are separate settings. Import
+        merges up to 32 custom presets, skips exact duplicates and rejects
+        malformed backups without deleting your existing curves.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Device support</summary>
+      <p>
+        Curva EQ uses the Android graphic EQ bands exposed by your device. It
+        does not implement parametric filters, a dynamic limiter, measured
+        AutoEq correction, headphone firmware updates or app-controlled ANC.
+        Those require a different DSP engine, measured data or a supported
+        headphone protocol.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Sources &amp; credits</summary>
+      <ul>
+        <li>
+          <a
+            href="https://github.com/gzldc/EasyEQ/blob/5a969a8311a8ddfd62e715fd19d2af3127db5642/Sources/EasyEQCore/Preset.swift"
+            >EasyEQ — all built-in curves</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/Eustakius/equalizer-apo-editor/tree/57378642104098aa094bd09f1d62ce21d2dceba3/presets/voicing"
+            >APO Editor — complete voicing catalogue</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/M0Rf30/easyeffects-presets/blob/654f94b780183c2fa5c78ed002b288e15ffca20f/Movie%20Dialogue%20Boost.json"
+            >EasyEffects — Movie Dialogue Boost</a
+          >
+        </li>
+      </ul>
+      <p>
+        Preset licenses accompany the app in assets/notices. The headphone
+        artwork is an original generic illustration. Curva EQ is an independent
+        project with no affiliation, sponsorship or endorsement from the
+        headphone or phone manufacturers.
+      </p>
+    </details>
+    <details class="help-section">
+      <summary>Privacy</summary>
+      <p>
+        Headphone status, audio settings and presets are processed on this
+        device. Fetch presets contacts GitHub, which receives standard
+        connection information such as your IP address. The app has no accounts,
+        ads or analytics. Android opens or saves only the files you select.
+      </p>
+    </details>
+  </dialog>
+  <dialog id="transferDialog" aria-labelledby="transferTitle">
+    <div class="row">
+      <h3 id="transferTitle">Custom preset backup</h3>
+      <button id="closeTransfer" class="icon" aria-label="Close backup">
+        ×
+      </button>
+    </div>
+    <textarea
+      id="backupText"
+      aria-label="Preset backup JSON"
+      spellcheck="false"
+    ></textarea
+    ><input
+      hidden
+      id="backupFile"
+      type="file"
+      accept="application/json,.json"
+    />
+    <div class="library-actions">
+      <button id="importFile">Import file</button
+      ><button id="importText">Import text</button
+      ><button id="exportFile">Export file</button>
+    </div>
+    <p class="sub" id="transferStatus" role="status"></p>
+  </dialog>
+  <dialog id="pickerSheet" aria-labelledby="pickerTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="row">
+      <h3 id="pickerTitle">Choose a preset</h3>
+      <button id="closePicker" class="icon" aria-label="Close selection">
+        ×
+      </button>
+    </div>
+    <div
+      class="picker-options"
+      id="pickerOptions"
+      role="radiogroup"
+      aria-label="Available choices"
+    ></div>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      native = typeof Native !== "undefined";
+    let saved = {};
+    try {
+      saved = JSON.parse(
+        native ? Native.saved() : localStorage.getItem("airwave") || "{}",
+      );
+    } catch {}
+
+    function validFreqs(a) {
+      return (
+        Array.isArray(a) &&
+        a.length > 0 &&
+        a.length <= 64 &&
+        a.every(
+          (v, i) =>
+            Number.isFinite(v) && v > 0 && v <= 24000 && (!i || v > a[i - 1]),
+        )
+      );
+    }
+    function cleanSettings(value) {
+      const v =
+          value && typeof value === "object" && !Array.isArray(value)
+            ? value
+            : {},
+        base = [60, 230, 910, 3600, 14000];
+      const f = validFreqs(v.freqs) ? v.freqs : base;
+      function gains(a, n) {
+        return Array.isArray(a) && a.length === n && a.every(Number.isFinite)
+          ? a.map((x) => Math.max(-15, Math.min(15, x)))
+          : null;
+      }
+      const g = gains(v.gains, f.length);
+      const sourceF = validFreqs(v.sourceFreqs) ? v.sourceFreqs : null;
+      const sourceG = sourceF ? gains(v.sourceGains, sourceF.length) : null;
+      const custom = Array.isArray(v.custom)
+        ? v.custom
+            .filter(
+              (p) =>
+                p &&
+                typeof p.name === "string" &&
+                p.name.trim() &&
+                validFreqs(p.freqs) &&
+                gains(p.gains, p.freqs.length),
+            )
+            .slice(0, 32)
+            .map((p) => ({
+              name: p.name.trim().slice(0, 32),
+              freqs: p.freqs,
+              gains: gains(p.gains, p.freqs.length),
+            }))
+        : [];
+      return {
+        ...v,
+        sourceFreqs: sourceG ? sourceF : g ? f : base,
+        sourceGains: sourceG || g || [0, 0, 0, 0, 0],
+        freqs: g ? f : base,
+        gains: g || [0, 0, 0, 0, 0],
+        enabled: typeof v.enabled === "boolean" ? v.enabled : true,
+        custom,
+        selected:
+          typeof v.selected === "string" ? v.selected.slice(0, 80) : "Balanced",
+      };
+    }
+    saved = cleanSettings(saved);
+
+    let sourceFreqs = [...saved.sourceFreqs],
+      sourceGains = [...saved.sourceGains];
+    let freqs =
+        Array.isArray(saved.freqs) && saved.freqs.length
+          ? saved.freqs
+          : [60, 230, 910, 3600, 14000],
+      gains =
+        Array.isArray(saved.gains) &&
+        saved.gains.length === (saved.freqs || [1, 2, 3, 4, 5]).length
+          ? saved.gains
+          : [0, 0, 0, 0, 0],
+      enabled = saved.enabled !== false,
+      custom = Array.isArray(saved.custom) ? saved.custom : [],
+      selected = saved.selected || "Balanced",
+      running = false,
+      range = [-12, 12],
+      lastFreq = "";
+    const movieSourceUrls = {
+      easy: "https://raw.githubusercontent.com/gzldc/EasyEQ/5a969a8311a8ddfd62e715fd19d2af3127db5642/Sources/EasyEQCore/Preset.swift",
+      cinema:
+        "https://api.github.com/repos/Eustakius/equalizer-apo-editor/contents/presets/voicing?ref=57378642104098aa094bd09f1d62ce21d2dceba3",
+      dialogue:
+        "https://raw.githubusercontent.com/M0Rf30/easyeffects-presets/654f94b780183c2fa5c78ed002b288e15ffca20f/Movie%20Dialogue%20Boost.json",
+    };
+    function filterDb(f, band) {
+      const rate = 48000,
+        w = (2 * Math.PI * band.f) / rate,
+        A = Math.pow(10, band.g / 40),
+        c = Math.cos(w),
+        sn = Math.sin(w),
+        alpha = sn / (2 * band.q),
+        sqrtA = Math.sqrt(A);
+      let b, a;
+      if (band.type === "PK") {
+        b = [1 + alpha * A, -2 * c, 1 - alpha * A];
+        a = [1 + alpha / A, -2 * c, 1 - alpha / A];
+      } else if (band.type === "LS") {
+        b = [
+          A * (A + 1 - (A - 1) * c + 2 * sqrtA * alpha),
+          2 * A * (A - 1 - (A + 1) * c),
+          A * (A + 1 - (A - 1) * c - 2 * sqrtA * alpha),
+        ];
+        a = [
+          A + 1 + (A - 1) * c + 2 * sqrtA * alpha,
+          -2 * (A - 1 + (A + 1) * c),
+          A + 1 + (A - 1) * c - 2 * sqrtA * alpha,
+        ];
+      } else if (band.type === "HS") {
+        b = [
+          A * (A + 1 + (A - 1) * c + 2 * sqrtA * alpha),
+          -2 * A * (A - 1 + (A + 1) * c),
+          A * (A + 1 + (A - 1) * c - 2 * sqrtA * alpha),
+        ];
+        a = [
+          A + 1 - (A - 1) * c + 2 * sqrtA * alpha,
+          2 * (A - 1 - (A + 1) * c),
+          A + 1 - (A - 1) * c - 2 * sqrtA * alpha,
+        ];
+      } else if (band.type === "HP") {
+        b = [(1 + c) / 2, -(1 + c), (1 + c) / 2];
+        a = [1 + alpha, -2 * c, 1 - alpha];
+      } else throw Error("Unsupported filter");
+      const t = (2 * Math.PI * f) / rate,
+        power = (v) =>
+          Math.pow(v[0] + v[1] * Math.cos(t) + v[2] * Math.cos(2 * t), 2) +
+          Math.pow(v[1] * Math.sin(t) + v[2] * Math.sin(2 * t), 2);
+      return 10 * Math.log10(power(b) / power(a));
+    }
+    function validateMovie(p) {
+      return (
+        p &&
+        typeof p.id === "string" &&
+        typeof p.name === "string" &&
+        ["easy", "cinema", "dialogue"].includes(p.source) &&
+        Array.isArray(p.freqs) &&
+        Array.isArray(p.gains) &&
+        p.freqs.length === 10 &&
+        p.gains.length === 10 &&
+        p.freqs.every(
+          (f, i) => Number.isFinite(f) && f > 0 && (!i || f > p.freqs[i - 1]),
+        ) &&
+        p.gains.every((g) => Number.isFinite(g) && g >= -15 && g <= 0)
+      );
+    }
+    function parseMovieSource(key, text) {
+      const freqs = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+      function make(id, name, values) {
+        const peak = Math.max(0, ...values);
+        const p = {
+          id,
+          name,
+          source: key,
+          freqs: [...freqs],
+          gains: values.map(
+            (g) => Math.round(Math.max(-15, Math.min(0, g - peak)) * 10) / 10,
+          ),
+        };
+        if (!validateMovie(p)) throw Error("Invalid preset data");
+        return p;
+      }
+      if (key === "easy") {
+        const rows = [
+          ...text.matchAll(
+            /case \.(\w+):\s*return (?:\[([^\]]+)\]|Array\(repeating:\s*0,\s*count:\s*10\))/g,
+          ),
+        ];
+        if (!rows.length) throw Error("Source format changed");
+        return rows.map((m) => {
+          const values = m[2] ? m[2].split(",").map(Number) : Array(10).fill(0);
+          if (
+            values.length !== 10 ||
+            values.some((v) => !Number.isFinite(v) || Math.abs(v) > 24)
+          )
+            throw Error("Invalid EQ values");
+          return make(
+            "easy-" + m[1],
+            "EasyEQ · " +
+              m[1]
+                .replace(/([A-Z])/g, " $1")
+                .replace(/^./, (c) => c.toUpperCase()),
+            values,
+          );
+        });
+      }
+      if (key === "cinema") {
+        const files = JSON.parse(text);
+        if (!Array.isArray(files) || !files.length) throw Error("No catalogue");
+        return files.map((file) => {
+          if (
+            typeof file.name !== "string" ||
+            !file.name.endsWith(".txt") ||
+            typeof file.text !== "string"
+          )
+            throw Error("Invalid catalogue entry");
+          const bands = [
+            ...file.text.matchAll(
+              /^Filter \d+: ON (PK|LSC|HSC|HPQ) Fc ([\d.]+) Hz(?: Gain ([-\d.]+) dB)? Q ([\d.]+)/gm,
+            ),
+          ].map((m) => ({
+            type: { PK: "PK", LSC: "LS", HSC: "HS", HPQ: "HP" }[m[1]],
+            f: +m[2],
+            g: m[3] ? +m[3] : 0,
+            q: +m[4],
+          }));
+          const declared = [...file.text.matchAll(/^Filter \d+: ON /gm)].length;
+          if (
+            bands.length !== declared ||
+            bands.length > 32 ||
+            bands.some(
+              (b) => b.f <= 0 || b.f >= 24000 || b.q <= 0 || Math.abs(b.g) > 24,
+            )
+          )
+            throw Error("Unsupported filters");
+          const pre = +(file.text.match(/Preamp:\s*([-\d.]+)/) || [0, 0])[1];
+          if (!Number.isFinite(pre) || Math.abs(pre) > 40)
+            throw Error("Invalid preamp");
+          const name = file.name.slice(0, -4);
+          return make(
+            "apo-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            "APO Editor · " + name,
+            freqs.map(
+              (f) => pre + bands.reduce((sum, b) => sum + filterDb(f, b), 0),
+            ),
+          );
+        });
+      }
+      if (key === "dialogue") {
+        const data = JSON.parse(text),
+          eq = data.output && data.output["equalizer#0"];
+        if (!eq || eq.bypass) throw Error("No active EQ");
+        const n = eq["num-bands"];
+        if (!Number.isInteger(n) || n < 1 || n > 32)
+          throw Error("Invalid EQ band count");
+        const bands = Array.from({ length: n }, (_, i) => eq.left["band" + i])
+          .filter((b) => b.type !== "Off")
+          .map((b) => ({
+            f: b.frequency,
+            g: b.gain,
+            q: b.q,
+            type: { Bell: "PK", "Lo-shelf": "LS", "Hi-shelf": "HS" }[b.type],
+          }));
+        if (
+          bands.some(
+            (b) =>
+              !b.type ||
+              !Number.isFinite(b.f) ||
+              b.f <= 0 ||
+              b.f >= 24000 ||
+              !Number.isFinite(b.g) ||
+              Math.abs(b.g) > 24 ||
+              !Number.isFinite(b.q) ||
+              b.q <= 0,
+          )
+        )
+          throw Error("Unsupported EQ");
+        return [
+          make(
+            "ee-dialogue",
+            "EasyEffects · Movie Dialogue",
+            freqs.map((f) => bands.reduce((sum, b) => sum + filterDb(f, b), 0)),
+          ),
+        ];
+      }
+      throw Error("Unknown preset source");
+    }
+
+    const bundledMovies = [
+      {
+        id: "easy-voice",
+        name: "EasyEQ · Voice",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-8.5, -7.5, -6.5, -5.5, -3.5, -2.5, -0.5, 0, -2.5, -2.5],
+      },
+      {
+        id: "easy-voicePlus",
+        name: "EasyEQ · Voice Plus",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-13, -12, -10, -8, -5, -3, 0, 0, -3, -4],
+      },
+      {
+        id: "easy-podcast",
+        name: "EasyEQ · Podcast",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-9, -7, -5, -4, -3, -2, 0, -1, -4, -5],
+      },
+      {
+        id: "easy-movie",
+        name: "EasyEQ · Movie",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [0, 0, -2, -3, -2, -1, 0, 0, -1, -2],
+      },
+      {
+        id: "easy-music",
+        name: "EasyEQ · Music",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [0, -1, -2, -3, -4, -4, -3, -2, -1, -1],
+      },
+      {
+        id: "easy-night",
+        name: "EasyEQ · Night",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-10, -8, -6, -4, -2, -1, 0, 0, -2, -3],
+      },
+      {
+        id: "easy-lessBass",
+        name: "EasyEQ · Less Bass",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-8, -7, -5, -3, -1, 0, 0, 0, 0, 0],
+      },
+      {
+        id: "easy-bassBoost",
+        name: "EasyEQ · Bass Boost",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [0, 0, -1, -3, -5, -5, -5, -5, -5, -5],
+      },
+      {
+        id: "easy-trebleBoost",
+        name: "EasyEQ · Treble Boost",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-4, -4, -4, -4, -4, -3, -2, -1, 0, 0],
+      },
+      {
+        id: "easy-flat",
+        name: "EasyEQ · Flat",
+        source: "easy",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      },
+      {
+        id: "apo-bass-boost",
+        name: "APO Editor · Bass Boost",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-0.3, -5.5, -9.2, -10.8, -10.3, -9.7, -9.3, -9.1, -9.5, -9.6],
+      },
+      {
+        id: "apo-cinematic",
+        name: "APO Editor · Cinematic",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-0.7, -5.4, -7, -8, -7.9, -7, -5.6, -6.7, -8.1, -5.3],
+      },
+      {
+        id: "apo-gaming-positional",
+        name: "APO Editor · Gaming - Positional",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-6.9, -5.9, -4.9, -6, -4.5, -3.4, -1.3, -0.4, -2.6, -2],
+      },
+      {
+        id: "apo-music-balanced",
+        name: "APO Editor · Music - Balanced",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-0.4, -0.8, -1.7, -2.6, -2.2, -1.8, -1.4, -1.2, -1.5, -0.8],
+      },
+      {
+        id: "apo-music-warm",
+        name: "APO Editor · Music - Warm",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-0.6, -2.5, -3.8, -3.3, -4.1, -4.7, -4.8, -4.6, -5.6, -3],
+      },
+      {
+        id: "apo-nahimic-balanced",
+        name: "APO Editor · Nahimic - Balanced",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-0.3, -1.3, -4, -7.7, -10, -9, -6.1, -5, -4.3, -5.3],
+      },
+      {
+        id: "apo-night-low-volume",
+        name: "APO Editor · Night - Low Volume",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-0.4, -1.2, -4.5, -6.3, -6.9, -7.8, -6.9, -6.2, -4.3, -2.4],
+      },
+      {
+        id: "apo-reference",
+        name: "APO Editor · Reference",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      },
+      {
+        id: "apo-vocal-and-podcast",
+        name: "APO Editor · Vocal and Podcast",
+        source: "cinema",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-15, -7.5, -4.8, -4.9, -3.3, -2.1, -1.6, -1.5, -4.4, -3.3],
+      },
+      {
+        id: "ee-dialogue",
+        name: "EasyEffects · Movie Dialogue",
+        source: "dialogue",
+        freqs: [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+        gains: [-4.2, -4.1, -3.4, -3.7, -3.5, -2.1, 0, -1, -1.6, -0.7],
+      },
+    ];
+    let movieLibrary = bundledMovies.map((p) => ({ ...p }));
+    if (Array.isArray(saved.movieLibrary))
+      for (const p of saved.movieLibrary.filter(validateMovie)) {
+        const i = movieLibrary.findIndex((n) => n.id === p.id);
+        if (i >= 0) movieLibrary[i] = p;
+        else movieLibrary.push(p);
+      }
+    const presets = [
+      ["Balanced", "Flat reference", [0, 0, 0, 0, 0], "reference"],
+      [
+        "Music · Detail",
+        "Reduced warmth · clear instrument edges",
+        [0, -2, -0.5, 0.5, 0],
+        "music",
+      ],
+      [
+        "Music · Everyday",
+        "Full lows · clear instruments and vocals",
+        [0.5, -1.5, 0, 0.5, 0],
+        "music",
+      ],
+      [
+        "Music · Acoustic",
+        "Natural strings · less low-mid haze",
+        [-0.5, -1.5, 0, 0.5, -0.5],
+        "music",
+      ],
+      [
+        "Music · Rock",
+        "Firm kick · forward guitars",
+        [0.5, -1.5, 0.5, 0.5, -1],
+        "music",
+      ],
+      [
+        "Music · Electronic",
+        "Deep kick · clean synth layers",
+        [1, -1.5, -0.5, 0, 0.5],
+        "music",
+      ],
+      [
+        "Music · Jazz",
+        "Natural mids · softer cymbal edge",
+        [0, -1, 0.5, 0, -0.5],
+        "music",
+      ],
+      [
+        "Music · Classical",
+        "Light warmth · open strings",
+        [-0.5, -1, 0, 0.5, 0],
+        "music",
+      ],
+      [
+        "Music · Bass",
+        "Full sub-bass · clean low mids",
+        [1, -1, -1.5, 0, -0.5],
+        "music",
+      ],
+      [
+        "Music · Vocals",
+        "Forward voices · smoother highs",
+        [-1.5, -1.5, 0.5, 1, -1],
+        "music",
+      ],
+      [
+        "Movie · Cinema",
+        "Deep effects · clear dialogue",
+        [1, -1.5, 0, 1, -0.5],
+        "movies",
+      ],
+      [
+        "Movie · Dialogue",
+        "Less rumble · forward speech",
+        [-3, -2, 0.5, 1, -1],
+        "movies",
+      ],
+      [
+        "Movie · Action",
+        "Strong impacts · controlled treble",
+        [1.5, -1, -0.5, 0.5, -1.5],
+        "movies",
+      ],
+      [
+        "Movie · Score",
+        "Full soundtracks · natural mids",
+        [0, -1, 0.5, 0.5, -0.5],
+        "movies",
+      ],
+      [
+        "Podcast · Natural",
+        "Clear speech · natural weight",
+        [-1.5, -1, 0, 0, -1],
+        "podcasts",
+      ],
+      [
+        "Podcast · Clarity",
+        "Less rumble · consonant detail",
+        [-3, -2, -0.5, 0, -1.5],
+        "podcasts",
+      ],
+      [
+        "Gaming · Detail",
+        "Less masking · directional cues",
+        [-2, -1.5, -0.5, 0, -0.5],
+        "gaming",
+      ],
+      [
+        "Night · Gentle",
+        "Lower rumble · softer treble",
+        [-2, -1, 0, 0, -1.5],
+        "night",
+      ],
+      [
+        "Dolby · Companion",
+        "Flat processing curve",
+        [0, 0, 0, 0, 0],
+        "reference",
+      ],
+      [
+        "Music · Deep Bass",
+        "Sub-bass weight · cleaner low mids",
+        [0, -1, -3, -2, -2],
+        "music",
+      ],
+      [
+        "Music · Punchy Bass",
+        "Kick impact · controlled warmth",
+        [0, 0, -2, -1, -1],
+        "music",
+      ],
+      [
+        "Movie · LFE Bass",
+        "Low-frequency effects · clear speech",
+        [0, -1, -3, -1, -2],
+        "movies",
+      ],
+      [
+        "Movie · Impact Bass",
+        "Action weight · presence retained",
+        [0, -0.5, -2, -1, -1.5],
+        "movies",
+      ],
+      [
+        "Podcast · Warm Bass",
+        "Warmer voices · gentle low end",
+        [0, -0.5, -1, -0.5, -1.5],
+        "podcasts",
+      ],
+      [
+        "Podcast · Full Voice Bass",
+        "Voice body · restrained upper treble",
+        [0, 0, -0.5, -0.5, -1.5],
+        "podcasts",
+      ],
+      [
+        "Gaming · Cinematic Bass",
+        "Rumble · cinematic immersion",
+        [0, -1, -3, -1, -1.5],
+        "gaming",
+      ],
+      [
+        "Gaming · Impact Bass",
+        "Punch · effects definition",
+        [0, 0, -2, -0.5, -1],
+        "gaming",
+      ],
+      [
+        "Night · Soft Bass",
+        "Gentle warmth · softer highs",
+        [-0.5, 0, -0.5, -1, -2],
+        "night",
+      ],
+      [
+        "Night · Warm Bass",
+        "Warm balance · reduced treble",
+        [0, -0.5, -1, -1.5, -2.5],
+        "night",
+      ],
+      [
+        "Tone · Sub-bass",
+        "Low-end tilt for comparison",
+        [0, -1.5, -3, -3, -3],
+        "reference",
+      ],
+      [
+        "Tone · Bass Shelf",
+        "Broad bass tilt for comparison",
+        [0, 0, -2, -3, -3],
+        "reference",
+      ],
+      [
+        "YouTube · Music",
+        "Browser music · full bass, clearer instruments",
+        [0.5, -1.5, 0, 0.5, -0.5],
+        "music",
+      ],
+      [
+        "YouTube · Speech",
+        "Browser videos · less rumble, softer highs",
+        [-2.5, -1.5, 0.5, 1, -1.5],
+        "podcasts",
+      ],
+    ];
+    let genre = [
+      "all",
+      "movies",
+      "music",
+      "podcasts",
+      "gaming",
+      "night",
+      "reference",
+    ].includes(saved.genre)
+      ? saved.genre
+      : "all";
+    const themeNames = {
+      noise: "Noise Audio",
+      amoled: "Black AMOLED",
+      glass: "Glass Effect",
+      solar: "Solar",
+    };
+    const rememberedTheme = Object.prototype.hasOwnProperty.call(
+      themeNames,
+      saved.theme,
+    )
+      ? saved.theme
+      : null;
+    let theme =
+      saved.noiseStyle === true
+        ? "noise"
+        : saved.glass === true &&
+            (saved.noiseStyle === false || !rememberedTheme)
+          ? "glass"
+          : rememberedTheme ||
+            (saved.theme === "daylight"
+              ? "solar"
+              : saved.glass === false
+                ? "amoled"
+                : "glass");
+    let glass = theme === "glass";
+    let glassTransparency = Number.isFinite(saved.glassTransparency)
+      ? Math.round(Math.max(0, Math.min(100, saved.glassTransparency)))
+      : 65;
+    function applyTransparency() {
+      const slider = $("glassTransparency");
+      slider.value = glassTransparency;
+      slider.disabled = !glass;
+      slider.setAttribute(
+        "aria-valuetext",
+        glassTransparency + " percent transparent",
+      );
+      $("transparencyValue").textContent = glassTransparency + "%";
+      document.documentElement.style.setProperty(
+        "--surface-opacity",
+        100 - glassTransparency + "%",
+      );
+      document.documentElement.style.setProperty(
+        "--lens-tint",
+        "color-mix(in srgb,var(--card) var(--surface-opacity),transparent)",
+      );
+      slider.style.setProperty(
+        "--transparency-progress",
+        glassTransparency + "%",
+      );
+    }
+    $("glassTransparency").oninput = () => {
+      glassTransparency = Number($("glassTransparency").value);
+      scheduleLiveChange("appearance");
+    };
+
+    function applyAppearance() {
+      const root = document.documentElement;
+      glass = theme === "glass";
+      root.dataset.theme = theme;
+      root.dataset.interface = theme === "noise" ? "noise" : "curva";
+      root.classList.toggle("glass", glass);
+      $("glassTransparency").closest(".transparency-control").hidden = !glass;
+      applyTransparency();
+      $("appearanceLabel").textContent = themeNames[theme];
+      document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+        button.setAttribute(
+          "aria-checked",
+          String(button.dataset.themeChoice === theme),
+        );
+      });
+      if (native && typeof Native.appearance === "function")
+        Native.appearance(theme);
+    }
+
+    document.querySelectorAll("[data-theme-choice]").forEach((b) => {
+      b.onclick = () => {
+        theme = b.dataset.themeChoice;
+        applyAppearance();
+        persist();
+      };
+      b.onkeydown = (e) => {
+        const keys = Object.keys(themeNames),
+          i = keys.indexOf(theme);
+        if (
+          ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)
+        ) {
+          e.preventDefault();
+          const n =
+            (i +
+              (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1) +
+              keys.length) %
+            keys.length;
+          theme = keys[n];
+          applyAppearance();
+          persist();
+          document.querySelectorAll("[data-theme-choice]")[n].focus();
+        }
+      };
+    });
+    applyAppearance();
+    let eqStrength = Number.isFinite(saved.eqStrength)
+      ? Math.max(0, Math.min(150, saved.eqStrength))
+      : 100;
+    let autoHeadroom =
+      typeof saved.autoHeadroom === "boolean" ? saved.autoHeadroom : true;
+    let favorites = Array.isArray(saved.favorites)
+      ? [
+          ...new Set(
+            saved.favorites.filter(
+              (n) => typeof n === "string" && n.length <= 100,
+            ),
+          ),
+        ].slice(0, 256)
+      : [];
+    let favoriteOnly = false,
+      presetQuery = "";
+    function validSnapshot(p) {
+      return (
+        p &&
+        typeof p.name === "string" &&
+        p.name.length <= 80 &&
+        validFreqs(p.freqs) &&
+        Array.isArray(p.gains) &&
+        p.gains.length === p.freqs.length &&
+        p.gains.every((g) => Number.isFinite(g) && Math.abs(g) <= 15) &&
+        Number.isFinite(p.strength) &&
+        p.strength >= 0 &&
+        p.strength <= 150 &&
+        typeof p.headroom === "boolean"
+      );
+    }
+    let compareSlots = {
+      A: validSnapshot(saved.compareSlots?.A) ? saved.compareSlots.A : null,
+      B: validSnapshot(saved.compareSlots?.B) ? saved.compareSlots.B : null,
+    };
+    function sourceProcessingGains() {
+      const raw = sourceGains.map((g) => (g * eqStrength) / 100);
+      const peak = autoHeadroom ? Math.max(0, ...raw) : 0;
+      return raw.map((g) => Math.max(-15, Math.min(15, g - peak)));
+    }
+    function appliedGains() {
+      return sample(sourceProcessingGains(), sourceFreqs, freqs);
+    }
+    function textIfChanged(id, text) {
+      const element = $(id);
+      if (element.textContent !== String(text)) element.textContent = text;
+    }
+    function updateSoundTools() {
+      $("eqStrength").value = eqStrength;
+      textIfChanged("strengthValue", eqStrength + "%");
+      $("autoHeadroom").setAttribute("aria-checked", String(autoHeadroom));
+      const peak = Math.max(
+        0,
+        ...sourceGains.map((g) => (g * eqStrength) / 100),
+      );
+      textIfChanged(
+        "gainStatus",
+        autoHeadroom
+          ? peak
+            ? "Peak compensation: −" + peak.toFixed(1) + " dB"
+            : "Peak compensation: 0 dB"
+          : "Peak compensation off",
+      );
+      for (const slot of ["A", "B"]) {
+        $("listen" + slot).disabled = !compareSlots[slot];
+        textIfChanged(
+          "slot" + slot,
+          compareSlots[slot]?.name || "Not captured",
+        );
+      }
+      const available = libraryRows().some((p) => p.name === selected);
+      $("favoriteCurrent").disabled = !available;
+      textIfChanged(
+        "favoriteCurrent",
+        favorites.includes(selected)
+          ? "★ Saved favourite"
+          : "☆ Favourite selected",
+      );
+      $("favoriteCurrent").setAttribute(
+        "aria-pressed",
+        String(favorites.includes(selected)),
+      );
+    }
+    $("eqStrength").oninput = () => {
+      eqStrength = Number($("eqStrength").value);
+      scheduleLiveChange();
+    };
+    $("autoHeadroom").onclick = () => {
+      autoHeadroom = !autoHeadroom;
+      curve();
+      send();
+    };
+    for (const slot of ["A", "B"]) {
+      $("capture" + slot).onclick = () => {
+        compareSlots[slot] = {
+          name: selected,
+          freqs: [...sourceFreqs],
+          gains: [...sourceGains],
+          strength: eqStrength,
+          headroom: autoHeadroom,
+        };
+        updateSoundTools();
+        persist();
+      };
+      $("listen" + slot).onclick = () => {
+        const p = compareSlots[slot];
+        if (!p) return;
+        eqStrength = p.strength;
+        autoHeadroom = p.headroom;
+        choose(p.name, p.gains, p.freqs);
+      };
+    }
+    function visibleLibraryRows() {
+      return libraryRows().filter(
+        (p) =>
+          (genre === "all" ||
+            p.userPreset ||
+            (p.category ? [p.category] : categories(p)).includes(genre)) &&
+          (!favoriteOnly || favorites.includes(p.name)) &&
+          (!presetQuery ||
+            (
+              p.name +
+              " " +
+              (p.description || "") +
+              " " +
+              (p.source || "airwave")
+            )
+              .toLowerCase()
+              .includes(presetQuery)),
+      );
+    }
+    $("presetSearch").oninput = () => {
+      presetQuery = $("presetSearch").value.trim().toLowerCase();
+      renderMovies();
+    };
+    $("favoritesOnly").onclick = () => {
+      favoriteOnly = !favoriteOnly;
+      $("favoritesOnly").setAttribute("aria-pressed", String(favoriteOnly));
+      renderMovies();
+    };
+    $("favoriteCurrent").onclick = () => {
+      if (favorites.includes(selected))
+        favorites = favorites.filter((n) => n !== selected);
+      else if (favorites.length < 256) favorites.push(selected);
+      renderMovies();
+      updateSoundTools();
+      persist();
+    };
+    $("clearSearch").onclick = () => {
+      presetQuery = "";
+      favoriteOnly = false;
+      $("presetSearch").value = "";
+      $("favoritesOnly").setAttribute("aria-pressed", "false");
+      renderMovies();
+    };
+    function backupJson() {
+      return JSON.stringify(
+        { format: "airwave-custom-presets", version: 1, presets: custom },
+        null,
+        2,
+      );
+    }
+    window.onPresetImport = function (text) {
+      try {
+        if (typeof text !== "string" || text.length > 262144)
+          throw Error("Backup is too large");
+        const data = JSON.parse(text);
+        if (
+          data.format !== "airwave-custom-presets" ||
+          data.version !== 1 ||
+          !Array.isArray(data.presets) ||
+          data.presets.length > 32
+        )
+          throw Error("Unsupported backup");
+        const incoming = data.presets.map((p) => {
+          if (
+            !p ||
+            typeof p.name !== "string" ||
+            !p.name.trim() ||
+            p.name.trim().length > 32 ||
+            !validFreqs(p.freqs) ||
+            !Array.isArray(p.gains) ||
+            p.gains.length !== p.freqs.length ||
+            p.gains.some((g) => !Number.isFinite(g) || Math.abs(g) > 15)
+          )
+            throw Error("Invalid preset in backup");
+          return {
+            name: p.name.trim(),
+            freqs: [...p.freqs],
+            gains: [...p.gains],
+          };
+        });
+        const merged = [...custom];
+        for (const p of incoming)
+          if (
+            !merged.some(
+              (n) =>
+                n.name === p.name &&
+                JSON.stringify(n.freqs) === JSON.stringify(p.freqs) &&
+                JSON.stringify(n.gains) === JSON.stringify(p.gains),
+            )
+          )
+            merged.push(p);
+        if (merged.length > 32) throw Error("Not enough custom preset slots");
+        custom = merged;
+        persist();
+        renderCustom();
+        $("transferStatus").textContent =
+          "Imported " + incoming.length + " presets · duplicates skipped";
+      } catch (e) {
+        $("transferStatus").textContent = "Import failed: " + e.message;
+      }
+    };
+    window.onPresetTransferStatus = (message) => {
+      $("transferStatus").textContent = message;
+    };
+    $("backupPresets").onclick = () => {
+      const text = backupJson();
+      $("backupText").value = text;
+      $("transferStatus").textContent =
+        "Custom curves only · " + custom.length + " presets";
+      $("transferDialog").showModal();
+    };
+    $("closeTransfer").onclick = () => $("transferDialog").close();
+    $("importText").onclick = () =>
+      window.onPresetImport($("backupText").value);
+    $("importFile").onclick = () => {
+      if (native && typeof Native.importPresets === "function")
+        Native.importPresets();
+      else $("backupFile").click();
+    };
+    $("backupFile").onchange = async () => {
+      const file = $("backupFile").files[0];
+      if (!file) return;
+      if (file.size > 262144) {
+        $("transferStatus").textContent = "Import failed: Backup is too large";
+        return;
+      }
+      window.onPresetImport(await file.text());
+    };
+    $("exportFile").onclick = () => {
+      const text = backupJson();
+      if (native && typeof Native.exportPresets === "function") {
+        Native.exportPresets(text);
+        return;
+      }
+      const url = URL.createObjectURL(
+          new Blob([text], { type: "application/json" }),
+        ),
+        a = document.createElement("a");
+      a.href = url;
+      a.download = "Curva-EQ-custom-presets.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    let liveFrame = 0,
+      liveSaveTimer = 0,
+      liveVisualDirty = false,
+      liveAppearanceDirty = false,
+      liveAudioDirty = false,
+      liveSaveDirty = false,
+      lastLiveAudio = -Infinity;
+    function cancelLiveWork() {
+      if (liveFrame) cancelAnimationFrame(liveFrame);
+      if (liveSaveTimer) clearTimeout(liveSaveTimer);
+      liveFrame = liveSaveTimer = 0;
+      liveVisualDirty =
+        liveAppearanceDirty =
+        liveAudioDirty =
+        liveSaveDirty =
+          false;
+    }
+    function scheduleLiveChange(kind = "sound") {
+      if (kind === "appearance") liveAppearanceDirty = true;
+      else liveVisualDirty = liveAudioDirty = true;
+      liveSaveDirty = true;
+      if (!liveFrame) liveFrame = requestAnimationFrame(runLiveFrame);
+      if (!liveSaveTimer) liveSaveTimer = setTimeout(flushLiveChanges, 180);
+      noteInteraction();
+    }
+    function runLiveFrame(timestamp) {
+      liveFrame = 0;
+      if (liveAppearanceDirty) {
+        liveAppearanceDirty = false;
+        applyTransparency();
+      }
+      if (liveVisualDirty) {
+        liveVisualDirty = false;
+        curve();
+      }
+      if (liveAudioDirty && timestamp - lastLiveAudio >= 32) {
+        liveAudioDirty = false;
+        lastLiveAudio = timestamp;
+        if (native && running)
+          Native.tune(
+            JSON.stringify(sourceProcessingGains()),
+            enabled,
+            JSON.stringify(sourceFreqs),
+          );
+      }
+      if (liveAudioDirty) liveFrame = requestAnimationFrame(runLiveFrame);
+    }
+    function flushLiveChanges() {
+      const sound = liveAudioDirty,
+        visual = liveVisualDirty,
+        appearance = liveAppearanceDirty,
+        save = liveSaveDirty;
+      cancelLiveWork();
+      if (appearance) applyTransparency();
+      if (visual) curve();
+      if (sound && native && running)
+        Native.tune(
+          JSON.stringify(sourceProcessingGains()),
+          enabled,
+          JSON.stringify(sourceFreqs),
+        );
+      if (save) persist();
+    }
+    document.addEventListener("change", (e) => {
+      if (e.target.matches(".bands input,#eqStrength,#glassTransparency"))
+        flushLiveChanges();
+    });
+    document.addEventListener("pointerup", flushLiveChanges, { passive: true });
+    document.addEventListener("pointercancel", flushLiveChanges, {
+      passive: true,
+    });
+    window.addEventListener("pagehide", flushLiveChanges);
+
+    let selectedDisplayHz = 0,
+      interactionFrame = 0,
+      lastInteraction = 0,
+      lastInteractionFrame = 0,
+      frameSamples = 0,
+      lateFrames = 0,
+      observedBudget = 1000 / 60;
+    window.onDisplayRate = function (hz) {
+      if (!Number.isFinite(hz) || hz < 1 || hz > 360) return;
+      if (Math.abs(hz - selectedDisplayHz) > 0.5) {
+        selectedDisplayHz = hz;
+        observedBudget = 1000 / hz;
+        frameSamples = lateFrames = 0;
+        lastInteractionFrame = 0;
+      }
+      if ($("renderStatus"))
+        textIfChanged(
+          "renderStatus",
+          "System display: " +
+            Math.round(hz) +
+            " Hz · " +
+            (document.documentElement.dataset.glassQuality === "light"
+              ? "lighter glass"
+              : "adaptive glass"),
+        );
+    };
+    function noteInteraction() {
+      if (document.hidden || !glass) return;
+      lastInteraction = performance.now();
+      if (!interactionFrame) {
+        lastInteractionFrame = 0;
+        interactionFrame = requestAnimationFrame(measureInteraction);
+      }
+    }
+    function measureInteraction(now) {
+      interactionFrame = 0;
+      if (document.hidden || !glass) return;
+      if (lastInteractionFrame) {
+        const delta = now - lastInteractionFrame;
+        if (delta > 1 && delta < 200) {
+          if (!selectedDisplayHz)
+            observedBudget = Math.min(observedBudget, delta);
+          frameSamples++;
+          if (delta > observedBudget * 1.75) lateFrames++;
+          if (frameSamples >= 24) {
+            if (lateFrames >= 6) {
+              document.documentElement.dataset.glassQuality = "light";
+              if (selectedDisplayHz) window.onDisplayRate(selectedDisplayHz);
+            }
+            frameSamples = lateFrames = 0;
+          }
+        }
+      }
+      lastInteractionFrame = now;
+      if (performance.now() - lastInteraction < 180)
+        interactionFrame = requestAnimationFrame(measureInteraction);
+    }
+    document.addEventListener("scroll", noteInteraction, {
+      passive: true,
+      capture: true,
+    });
+    document.addEventListener("pointerdown", noteInteraction, {
+      passive: true,
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        flushLiveChanges();
+        if (interactionFrame) cancelAnimationFrame(interactionFrame);
+        interactionFrame = 0;
+        releaseGlass();
+      } else {
+        lastInteractionFrame = 0;
+        poll();
+      }
+    });
+
+    let pressedControl = null,
+      reflectionFrame = 0,
+      reflectionPoint = null;
+    function applyReflection(point) {
+      const control = point.control;
+      if (!glass || !control.isConnected || control.disabled) return;
+      const rect = control.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      control.style.setProperty(
+        "--pointer-x",
+        Math.max(0, Math.min(100, ((point.x - rect.left) / rect.width) * 100)) +
+          "%",
+      );
+      control.style.setProperty(
+        "--pointer-y",
+        Math.max(0, Math.min(100, ((point.y - rect.top) / rect.height) * 100)) +
+          "%",
+      );
+      control.style.setProperty(
+        "--rim-angle",
+        110 + ((point.x - rect.left) / rect.width) * 90 + "deg",
+      );
+    }
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!glass) return;
+        const control = e.target.closest("button,summary");
+        if (!control || control.disabled) return;
+        pressedControl = control;
+        control.classList.add("press-glass");
+        applyReflection({ control, x: e.clientX, y: e.clientY });
+      },
+      { passive: true },
+    );
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!pressedControl || !glass) return;
+        reflectionPoint = {
+          control: pressedControl,
+          x: e.clientX,
+          y: e.clientY,
+        };
+        if (!reflectionFrame)
+          reflectionFrame = requestAnimationFrame(() => {
+            reflectionFrame = 0;
+            const point = reflectionPoint;
+            reflectionPoint = null;
+            if (point) applyReflection(point);
+          });
+        noteInteraction();
+      },
+      { passive: true },
+    );
+    function releaseGlass() {
+      if (pressedControl) pressedControl.classList.remove("press-glass");
+      pressedControl = null;
+      reflectionPoint = null;
+      if (reflectionFrame) cancelAnimationFrame(reflectionFrame);
+      reflectionFrame = 0;
+    }
+    document.addEventListener("pointerup", releaseGlass, { passive: true });
+    document.addEventListener("pointercancel", releaseGlass, { passive: true });
+    window.addEventListener("blur", () => {
+      flushLiveChanges();
+      releaseGlass();
+    });
+
+    let globalMode =
+      typeof saved.globalMode === "boolean" ? saved.globalMode : true;
+    $("globalMode").setAttribute("aria-checked", String(globalMode));
+    $("globalMode").onclick = () => {
+      globalMode = !globalMode;
+      $("globalMode").setAttribute("aria-checked", String(globalMode));
+      persist();
+      if (native && running) Native.mode(globalMode);
+    };
+    function persist() {
+      const s = JSON.stringify({
+        gains,
+        processingGains: appliedGains(),
+        freqs,
+        sourceFreqs,
+        sourceGains,
+        sourceProcessingGains: sourceProcessingGains(),
+        enabled,
+        custom,
+        selected,
+        theme,
+        glass,
+        glassTransparency,
+        movieLibrary,
+        globalMode,
+        genre,
+        eqStrength,
+        autoHeadroom,
+        favorites,
+        compareSlots,
+      });
+      if (native) Native.save(s);
+      else
+        try {
+          localStorage.setItem("airwave", s);
+        } catch {
+          $("toast").textContent =
+            "Browser storage is unavailable; preferences will reset when you close this preview.";
+        }
+    }
+    function send() {
+      if (liveAppearanceDirty) applyTransparency();
+      cancelLiveWork();
+      persist();
+      if (native && running)
+        Native.tune(
+          JSON.stringify(sourceProcessingGains()),
+          enabled,
+          JSON.stringify(sourceFreqs),
+        );
+    }
+    function curve() {
+      $("bypassForDolby").setAttribute("aria-pressed", String(!enabled));
+      textIfChanged(
+        "bypassForDolby",
+        enabled ? "Bypass Curva EQ" : "Restore Curva EQ",
+      );
+      if ($("movieSelect"))
+        $("movieSelect").value =
+          (libraryRows().find((p) => p.name === selected) || {}).id || "";
+      syncPickerLabels();
+      const dolby = selected === "Dolby · Companion";
+      $("dolbyAdvice").textContent = dolby
+        ? "For immersive movies: turn Dolby Atmos ON, choose Movie, and leave this EQ flat or bypass it. Use Dolby’s default profile first. Spatial processing comes from Dolby, not this EQ."
+        : "For these music and movie EQ presets: turn Dolby Atmos OFF (Use Audio effects off) for a consistent starting point. For Dolby movie immersion, select Dolby · Companion instead. Custom curves also start best with Atmos off.";
+      updateSoundTools();
+      const points = appliedGains().map(
+        (g, i) => `${(i * 400) / Math.max(1, gains.length - 1)},${40 - g * 2}`,
+      );
+      $("curve").setAttribute("d", "M" + points.join(" L"));
+      textIfChanged("profile", selected.toUpperCase());
+      $("power").setAttribute("aria-checked", enabled);
+      document
+        .querySelectorAll(".preset")
+        .forEach((b) =>
+          b.classList.toggle("selected", b.dataset.name === selected),
+        );
+    }
+    function renderBands() {
+      const box = $("bands");
+      box.replaceChildren();
+      freqs.forEach((f, i) => {
+        let d = document.createElement("div");
+        d.className = "band";
+        let o = document.createElement("output"),
+          s = document.createElement("input"),
+          l = document.createElement("label");
+        s.type = "range";
+        s.min = range[0];
+        s.max = range[1];
+        s.step = 0.5;
+        s.value = gains[i] || 0;
+        s.style.setProperty(
+          "--level",
+          ((+s.value - range[0]) / (range[1] - range[0])) * 100 + "%",
+        );
+        s.setAttribute("aria-valuetext", Number(s.value).toFixed(1) + " dB");
+        s.id = "band" + i;
+        s.setAttribute("aria-label", `${f} hertz gain in decibels`);
+        o.htmlFor = s.id;
+        o.textContent = Number(s.value).toFixed(1);
+        l.htmlFor = s.id;
+        l.textContent =
+          f >= 1000 ? (f / 1000).toFixed(f % 1000 ? 1 : 0) + "k" : f;
+        s.oninput = () => {
+          gains[i] = +s.value;
+          s.style.setProperty(
+            "--level",
+            ((+s.value - range[0]) / (range[1] - range[0])) * 100 + "%",
+          );
+          s.setAttribute("aria-valuetext", gains[i].toFixed(1) + " dB");
+          o.textContent = gains[i].toFixed(1);
+          sourceFreqs = [...freqs];
+          sourceGains = [...gains];
+          selected = "Custom";
+          scheduleLiveChange();
+        };
+        d.append(o, s, l);
+        box.append(d);
+      });
+      curve();
+    }
+    function sample(values, source, target) {
+      return target.map((f) => {
+        let i = 0;
+        while (i < source.length - 2 && source[i + 1] < f) i++;
+        const j = Math.min(i + 1, source.length - 1),
+          t =
+            i === j
+              ? 0
+              : Math.max(
+                  0,
+                  Math.min(
+                    1,
+                    Math.log(f / source[i]) / Math.log(source[j] / source[i]),
+                  ),
+                );
+        return Math.max(
+          range[0],
+          Math.min(range[1], values[i] + (values[j] - values[i]) * t),
+        );
+      });
+    }
+    function choose(name, values, source) {
+      sourceFreqs = [...source];
+      sourceGains = [...values];
+      gains = sample(sourceGains, sourceFreqs, freqs);
+      selected = name;
+      renderBands();
+      send();
+    }
+    function renderQuickPresets() {
+      const box = $("presets");
+      box.replaceChildren();
+      presets
+        .filter((p) =>
+          [
+            "Balanced",
+            "Music · Everyday",
+            "Music · Bass",
+            "Music · Vocals",
+            "Dolby · Companion",
+          ].includes(p[0]),
+        )
+        .forEach(([name, desc, values]) => {
+          const b = document.createElement("button");
+          b.className = "preset";
+          b.dataset.name = name;
+          const title = document.createElement("b"),
+            sub = document.createElement("span");
+          title.textContent = name;
+          sub.textContent = desc;
+          b.append(title, sub);
+          b.onclick = () => choose(name, values, [60, 230, 910, 3600, 14000]);
+          box.append(b);
+        });
+      curve();
+    }
+    function renderCustom() {
+      renderMovies();
+      $("customList").replaceChildren();
+      custom.forEach((p, i) => {
+        let r = document.createElement("div");
+        r.className = "customRow";
+        let b = document.createElement("button"),
+          del = document.createElement("button");
+        b.textContent = p.name;
+        b.onclick = () => choose(p.name, p.gains, p.freqs);
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Delete " + p.name);
+        del.onclick = () => {
+          favorites = favorites.filter((n) => n !== p.name);
+          custom.splice(i, 1);
+          persist();
+          renderCustom();
+        };
+        r.append(b, del);
+        $("customList").append(r);
+      });
+    }
+    $("power").onclick = () => {
+      enabled = !enabled;
+      curve();
+      send();
+    };
+    $("reset").onclick = () =>
+      choose("Balanced", [0, 0, 0, 0, 0], [60, 230, 910, 3600, 14000]);
+    $("save").onclick = () => {
+      $("nameDialog").showModal();
+      $("presetName").focus();
+    };
+    $("cancel").onclick = () => $("nameDialog").close();
+    $("nameForm").onsubmit = (e) => {
+      e.preventDefault();
+      let name = $("presetName").value.trim();
+      if (!name) return;
+      if (custom.length >= 32) {
+        $("toast").textContent =
+          "Preset limit reached (32). Delete a preset before saving another.";
+        $("nameDialog").close();
+        return;
+      }
+      custom.push({ name, gains: [...sourceGains], freqs: [...sourceFreqs] });
+      selected = name;
+      send();
+      renderCustom();
+      curve();
+      $("nameDialog").close();
+      $("toast").textContent = "Preset saved on this device.";
+    };
+    $("help").onclick = () => $("helpDialog").showModal();
+    $("closeHelp").onclick = () => $("helpDialog").close();
+    $("start").onclick = () => {
+      if (!native) {
+        $("toast").textContent =
+          "Design preview — audio processing is available in the Android app.";
+        return;
+      }
+      if (running) Native.stop();
+      else Native.start();
+    };
+    $("open").onclick = () => {
+      if (native) Native.pick();
+      else
+        $("toast").textContent =
+          "Install the Android app to play and process audio.";
+    };
+    $("play").onclick = () => {
+      if (native) Native.playPause();
+    };
+    $("bt").onclick = () => {
+      if (native) Native.bluetooth();
+    };
+    let previewConnected = true,
+      previewBatteryKnown = true;
+    const headsetArtwork = {
+      "Airwave Max 2": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=",
+      "Airwave Max 3": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=",
+      "Airwave Max 4": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=",
+      "Airwave Max 5": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=",
+      "Airwave Max 6": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=",
+      "Airwave Max XR": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=",
+    };
+    if (native && typeof Native.deviceInfo === "function") {
+      try {
+        const phone = JSON.parse(Native.deviceInfo());
+        textIfChanged(
+          "phoneModel",
+          [
+            phone.model,
+            phone.android ? "Android " + phone.android : "Android audio",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
+      } catch {
+        /* The generic Android label remains available. */
+      }
+    }
+    function updateModel(model) {
+      const photo = Object.prototype.hasOwnProperty.call(headsetArtwork, model)
+        ? headsetArtwork[model]
+        : null;
+      const unknown = Boolean(model) && !photo;
+      const title = unknown ? "Model unknown" : model || "Airwave Max";
+      const isMax5 = title === "Airwave Max 5";
+      textIfChanged("headsetModel", title);
+      textIfChanged(
+        "headsetFamily",
+        model ? "Noise headphones" : "Noise headphone series",
+      );
+      $("max5Controls").hidden = !isMax5;
+      $("seriesControls").hidden = isMax5;
+
+      const image = document.querySelector(".product-photo");
+      image.hidden = unknown;
+      const artwork = photo || "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InRpbGUiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0RGMDAwNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M0MDAwNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI5OCIgcng9IjI4IiBmaWxsPSJ1cmwoI3RpbGUpIi8+CiAgPHBhdGggZD0iTTI5LDU4IFY1MSBDMjksMzcgNDAsMjYgNTQsMjYgQzY4LDI2IDc5LDM3IDc5LDUxIFY1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMCw1NCBIMzMgUTM5LDU0IDM5LDYwIFY3MyBRMzksNzkgMzMsNzkgSDMwIFEyMyw3OSAyMyw3MiBWNjEgUTIzLDU0IDMwLDU0IFogTTc4LDU0IEg3NSBRNjksNTQgNjksNjAgVjczIFE2OSw3OSA3NSw3OSBINzggUTg1LDc5IDg1LDcyIFY2MSBRODUsNTQgNzgsNTQgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik00NSw2NiBINDkgTDUzLDU3IEw1Nyw3MyBMNjEsNjQgSDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMy44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+DQo=";
+      if (image.getAttribute("src") !== artwork)
+        image.setAttribute("src", artwork);
+      image.alt = photo ? "Headphone illustration for " + model : "";
+    }
+    function showHeadphone(h) {
+      updateModel(h.connected === true ? h.model || "Airwave Max" : null);
+      const connected = h.connected === true,
+        battery =
+          connected &&
+          Number.isInteger(h.battery) &&
+          h.battery >= 0 &&
+          h.battery <= 100
+            ? h.battery
+            : null;
+      $("connectionText").textContent =
+        h.status || (connected ? "Connected" : "Not connected");
+      $("connectionPill").classList.toggle("off", !connected);
+      $("connectionDot").style.background = connected
+        ? "var(--cyan)"
+        : "#8793a0";
+      $("batteryText").textContent =
+        battery !== null
+          ? battery + "%"
+          : connected
+            ? "Battery unavailable"
+            : "—";
+      $("batteryFill").style.width = (battery === null ? 0 : battery) + "%";
+      $("batteryPill").classList.toggle("off", battery === null);
+      $("batteryPill").style.color =
+        battery !== null && battery <= 20 ? "#ffc181" : "";
+      $("allowBluetooth").style.display =
+        native && h.permission === false ? "block" : "none";
+    }
+    function previewHeadphone() {
+      showHeadphone({
+        connected: previewConnected,
+        model: $("previewModel").value,
+        battery: previewBatteryKnown ? 82 : -1,
+      });
+      $("route").textContent = previewConnected
+        ? $("previewModel").value + " · demo connection"
+        : "No headphones connected";
+      $("previewToggle").textContent = previewConnected
+        ? "Show disconnected"
+        : "Show connected";
+      $("previewBattery").disabled = !previewConnected;
+      $("previewBattery").textContent = previewBatteryKnown
+        ? "Show unknown battery"
+        : "Show battery 82%";
+    }
+    $("previewControls").hidden = native;
+    if (native) {
+      $("previewControls").style.display = "none";
+      updateModel(null);
+    } else previewHeadphone();
+    $("previewModel").onchange = previewHeadphone;
+    $("previewToggle").onclick = () => {
+      previewConnected = !previewConnected;
+      previewHeadphone();
+    };
+    $("previewBattery").onclick = () => {
+      previewBatteryKnown = !previewBatteryKnown;
+      previewHeadphone();
+    };
+    $("allowBluetooth").onclick = () => Native.headphonePermission();
+    let surroundPayload = "";
+    let streamingPayload = "";
+    function updateStreamingSurround(snapshot) {
+      if (
+        !native ||
+        (!snapshot && typeof Native.streamingSurroundState !== "function")
+      )
+        return;
+      try {
+        const payload = snapshot
+          ? JSON.stringify(snapshot.streamingSurround)
+          : Native.streamingSurroundState();
+        if (payload === streamingPayload) return;
+        const state = JSON.parse(payload);
+        streamingPayload = payload;
+        $("streamingSurround").disabled = !state.supported;
+        $("streamingSurround").setAttribute(
+          "aria-checked",
+          String(state.enabled === true),
+        );
+        textIfChanged("streamingSurroundStatus", state.message);
+      } catch {
+        /* Keep the last confirmed state. */
+      }
+    }
+    $("streamingSurround").onclick = () => {
+      Native.streamingSurround(
+        $("streamingSurround").getAttribute("aria-checked") !== "true",
+      );
+      if (typeof Native.requestState === "function") Native.requestState();
+      else setTimeout(updateStreamingSurround, 150);
+    };
+    function updateSurround(snapshot) {
+      updateStreamingSurround(snapshot);
+      if (!native || (!snapshot && typeof Native.surroundState !== "function"))
+        return;
+      try {
+        const payload = snapshot
+          ? JSON.stringify(snapshot.localSurround)
+          : Native.surroundState();
+        if (payload === surroundPayload) return;
+        const state = JSON.parse(payload);
+        surroundPayload = payload;
+        $("localSurround").disabled = !state.ready;
+        $("localSurround").setAttribute(
+          "aria-checked",
+          String(state.active === true),
+        );
+        textIfChanged(
+          "localSurroundStatus",
+          state.message || "Open a local audio file to try surround.",
+        );
+      } catch {
+        /* Keep the last known state until the bridge responds. */
+      }
+    }
+    $("localSurround").onclick = () => {
+      if (!native || typeof Native.localSurround !== "function") return;
+      Native.localSurround(
+        $("localSurround").getAttribute("aria-checked") !== "true",
+      );
+      if (typeof Native.requestState === "function") Native.requestState();
+      else setTimeout(updateSurround, 150);
+    };
+    $("openSoundSettings").onclick = () => {
+      if (native && typeof Native.soundSettings === "function")
+        Native.soundSettings();
+      else
+        textIfChanged(
+          "localSurroundStatus",
+          "On your Android device, open Settings → Sound and look for available audio effects.",
+        );
+    };
+    $("bypassForDolby").onclick = () => $("power").click();
+    for (const [id, name] of [
+      ["quickFlat", "Balanced"],
+      ["quickBass", "Music · Bass"],
+      ["quickVocals", "Music · Vocals"],
+      ["quickDialogue", "Movie · Dialogue"],
+      ["quickGaming", "Gaming · Detail"],
+      ["quickBrowserMusic", "YouTube · Music"],
+      ["quickBrowserSpeech", "YouTube · Speech"],
+    ]) {
+      $(id).onclick = () => {
+        const [, , values] = presets.find((preset) => preset[0] === name);
+        enabled = true;
+        choose(name, values, [60, 230, 910, 3600, 14000]);
+      };
+    }
+    $("quickTreble").onclick = () => {
+      const preset = bundledMovies.find((row) => row.id === "easy-trebleBoost");
+      enabled = true;
+      choose(preset.name, preset.gains, preset.freqs);
+    };
+    $("quickCustom").onclick = () => { switchPage(1); $("band0").focus(); };
+    $("headsetControls").onclick = () => {
+      $("headsetGuide").open = true;
+      $("helpDialog").showModal();
+      $("headsetGuide").querySelector("summary").focus();
+    };
+
+    let lastHeadphonePayload = "",
+      lastEnginePayload = "";
+    window.onNativeUpdate = (snapshot) => poll(snapshot);
+    function poll(snapshot) {
+      if (!native || document.hidden) return;
+      updateSurround(snapshot);
+      if (snapshot) window.onDisplayRate(snapshot.displayRate);
+      else if (typeof Native.displayRate === "function")
+        window.onDisplayRate(Native.displayRate());
+      try {
+        const payload = snapshot
+          ? JSON.stringify(snapshot.headphones)
+          : Native.headphoneState();
+        if (payload !== lastHeadphonePayload) {
+          showHeadphone(JSON.parse(payload));
+          lastHeadphonePayload = payload;
+        }
+      } catch {
+        showHeadphone({ status: "Connection unavailable", connected: false });
+      }
+      try {
+        const payload = snapshot
+          ? JSON.stringify(snapshot.engine)
+          : Native.state();
+        if (payload === lastEnginePayload) return;
+        lastEnginePayload = payload;
+        const state = JSON.parse(payload),
+          wasRunning = running;
+        running = state.running;
+        if (
+          typeof state.requestedSystemMode === "boolean" &&
+          globalMode !== state.requestedSystemMode
+        ) {
+          globalMode = state.requestedSystemMode;
+          $("globalMode").setAttribute("aria-checked", String(globalMode));
+          persist();
+        }
+        textIfChanged(
+          "start",
+          running ? "Stop audio engine" : "Start audio engine",
+        );
+        textIfChanged(
+          "engine",
+          !running
+            ? "Engine stopped"
+            : !enabled
+              ? "EQ bypassed"
+              : state.effectStatus ||
+                (state.active
+                  ? "EQ effect enabled; playback coverage unverified"
+                  : state.sessions > 0
+                    ? "Waiting for EQ control"
+                    : "Waiting for an audio session"),
+        );
+        textIfChanged("play", state.playing ? "Pause audio" : "Play audio");
+        textIfChanged("status", state.message || "Ready when you are");
+        textIfChanged(
+          "modeStatus",
+          state.modeStatus || "Shared output when supported",
+        );
+        textIfChanged(
+          "route",
+          state.route
+            ? state.route + (state.routeScope ? " · " + state.routeScope : "")
+            : "Playback output unverified",
+        );
+        let layoutChanged = false;
+        if (state.sessions > 0 && validFreqs(state.freqs)) {
+          const limits = [state.low, state.high];
+          if (
+            JSON.stringify(state.freqs) !== lastFreq ||
+            (limits.every(Number.isFinite) &&
+              JSON.stringify(limits) !== JSON.stringify(range))
+          ) {
+            freqs = [...state.freqs];
+            if (limits.every(Number.isFinite) && limits[0] < limits[1])
+              range = limits;
+            gains = sample(sourceGains, sourceFreqs, freqs);
+            lastFreq = JSON.stringify(freqs);
+            renderBands();
+            layoutChanged = true;
+          }
+        }
+        if (layoutChanged || (running && !wasRunning)) send();
+        textIfChanged("range", range[0] + " to +" + range[1] + " dB");
+        textIfChanged(
+          "bandCount",
+          freqs.length +
+            " BAND · " +
+            (state.sessions ? "ANDROID ENGINE" : "PREVIEW"),
+        );
+      } catch {
+        /* Preserve the last coherent snapshot during route transitions. */
+      }
+    }
+
+    function categories(p) {
+      const n = p.name.toLowerCase();
+      if (/podcast|voice|vocal|dialogue/.test(n))
+        return ["podcasts", ...(/dialogue|voice/.test(n) ? ["movies"] : [])];
+      if (/night/.test(n)) return ["night", "movies"];
+      if (/gaming/.test(n)) return ["gaming"];
+      if (/movie|cinematic/.test(n)) return ["movies"];
+      if (/music|warm/.test(n)) return ["music"];
+      return ["reference", "music", "movies"];
+    }
+    function libraryRows() {
+      return [
+        ...presets.map(([name, description, gains, category], i) => ({
+          id: "local-" + i,
+          name,
+          description,
+          gains,
+          freqs: [60, 230, 910, 3600, 14000],
+          category,
+        })),
+        ...movieLibrary,
+        ...custom.map((p, i) => ({
+          ...p,
+          id: "custom-" + i,
+          description: "Your saved curve",
+          userPreset: true,
+        })),
+      ];
+    }
+    let categoryExpanded = false;
+    function updateCategoryExpansion() {
+      const cards = [...$("categoryPresets").children],
+        extra = Math.max(0, cards.length - 6),
+        button = $("expandCategoryPresets");
+      cards.forEach((card, i) => (card.hidden = !categoryExpanded && i >= 6));
+      button.hidden = extra === 0;
+      button.setAttribute("aria-expanded", String(categoryExpanded));
+      button.textContent = categoryExpanded
+        ? "Show fewer presets ⌃"
+        : "Show " + extra + " more presets ⌄";
+    }
+    $("expandCategoryPresets").onclick = () => {
+      categoryExpanded = !categoryExpanded;
+      updateCategoryExpansion();
+    };
+    function renderCategoryPresets() {
+      categoryExpanded = false;
+      const box = $("categoryPresets");
+      box.replaceChildren();
+      const rows = visibleLibraryRows();
+      $("categoryPresetTitle").textContent =
+        genre === "all"
+          ? "All category presets"
+          : $("genreSelect").selectedOptions[0].textContent + " presets";
+      $("categoryPresetCount").textContent = rows.length + " OPTIONS";
+      $("emptyLibrary").hidden = rows.length !== 0;
+      rows.forEach((p) => {
+        const b = document.createElement("button");
+        b.className = "preset";
+        b.dataset.name = p.name;
+        const title = document.createElement("b"),
+          sub = document.createElement("span");
+        title.textContent = p.name;
+        sub.textContent =
+          p.description ||
+          "Published EQ · " +
+            { easy: "EasyEQ", cinema: "APO Editor", dialogue: "EasyEffects" }[
+              p.source
+            ];
+        b.append(title, sub);
+        b.onclick = () => choose(p.name, p.gains, p.freqs);
+        box.append(b);
+      });
+      updateCategoryExpansion();
+      curve();
+    }
+    function renderMovies() {
+      const select = $("movieSelect");
+      select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choose a preset";
+      select.append(placeholder);
+      const rows = visibleLibraryRows();
+      rows.forEach((p) => {
+        const o = document.createElement("option");
+        o.value = p.id;
+        o.textContent = p.name;
+        select.append(o);
+      });
+      select.value = (rows.find((p) => p.name === selected) || {}).id || "";
+      $("libraryCount").textContent = rows.length + " PRESETS";
+      syncPickerLabels();
+      renderCategoryPresets();
+    }
+    $("genreSelect").value = genre;
+    $("genreSelect").onchange = () => {
+      genre = $("genreSelect").value;
+      renderMovies();
+      renderQuickPresets();
+      persist();
+    };
+    $("movieSelect").onchange = () => {
+      const p = libraryRows().find((p) => p.id === $("movieSelect").value);
+      if (p) choose(p.name, p.gains, p.freqs);
+    };
+    let fetchingMovies = false;
+    window.onMovieSources = function (payload) {
+      let count = 0,
+        failed = [];
+      for (const result of payload) {
+        try {
+          if (result.error) throw Error(result.error);
+          const rows = parseMovieSource(result.key, result.text);
+          movieLibrary = [
+            ...movieLibrary.filter((p) => p.source !== result.key),
+            ...rows,
+          ];
+          count += rows.length;
+        } catch {
+          failed.push(result.key);
+        }
+      }
+      renderMovies();
+      persist();
+      fetchingMovies = false;
+      $("fetchMovies").disabled = false;
+      $("fetchMovies").textContent = "↻ Fetch presets";
+      $("fetchStatus").textContent = count
+        ? "Updated " +
+          count +
+          " presets" +
+          (failed.length ? " · Some sources unavailable" : " · Saved offline")
+        : "Fetch unavailable · cached library kept";
+    };
+    $("fetchMovies").onclick = async () => {
+      if (fetchingMovies) return;
+      fetchingMovies = true;
+      $("fetchMovies").disabled = true;
+      $("fetchMovies").textContent = "Fetching…";
+      $("fetchStatus").textContent = "Contacting preset sources…";
+      const scope = $("fetchSource").value || "all";
+      if (native) {
+        Native.fetchMoviePresets(scope);
+        return;
+      }
+      const keys = scope === "all" ? Object.keys(movieSourceUrls) : [scope];
+      const result = await Promise.all(
+        keys.map(async (key) => {
+          try {
+            const controller = new AbortController(),
+              timer = setTimeout(() => controller.abort(), 15000);
+            try {
+              const r = await fetch(movieSourceUrls[key], {
+                signal: controller.signal,
+                cache: "no-store",
+              });
+              if (!r.ok) throw Error("HTTP");
+              let text = await r.text();
+              if (text.length > 524288) throw Error("Source too large");
+              if (key === "cinema") {
+                const entries = JSON.parse(text);
+                if (!Array.isArray(entries)) throw Error("Invalid catalogue");
+                const files = [];
+                for (const e of entries.filter(
+                  (e) => e.type === "file" && e.name.endsWith(".txt"),
+                )) {
+                  const expected =
+                    "https://raw.githubusercontent.com/Eustakius/equalizer-apo-editor/57378642104098aa094bd09f1d62ce21d2dceba3/presets/voicing/" +
+                    encodeURIComponent(e.name);
+                  if (e.download_url !== expected)
+                    throw Error("Invalid source path");
+                  const response = await fetch(expected, {
+                    signal: controller.signal,
+                    cache: "no-store",
+                  });
+                  if (!response.ok) throw Error("HTTP");
+                  const content = await response.text();
+                  if (content.length > 262144) throw Error("Preset too large");
+                  files.push({ name: e.name, text: content });
+                }
+                text = JSON.stringify(files);
+              }
+              return { key, text };
+            } finally {
+              clearTimeout(timer);
+            }
+          } catch {
+            return { key, error: "Unavailable" };
+          }
+        }),
+      );
+      window.onMovieSources(result);
+    };
+    $("restoreMovies").onclick = () => {
+      movieLibrary = bundledMovies.map((p) => ({ ...p }));
+      renderMovies();
+      persist();
+      $("fetchStatus").textContent = "Bundled library restored";
+    };
+    document.querySelectorAll("#helpDialog a").forEach(
+      (a) =>
+        (a.onclick = (e) => {
+          if (native) {
+            e.preventDefault();
+            Native.openSource(a.href);
+          }
+        }),
+    );
+    renderMovies();
+    renderQuickPresets();
+
+    let activePicker = null;
+    function syncPickerLabels() {
+      for (const id of ["genreSelect", "movieSelect", "fetchSource"]) {
+        const trigger = $(id + "Trigger"),
+          select = $(id);
+        if (trigger && select) {
+          const current = [...select.options].find(
+            (o) => o.value === select.value,
+          );
+          const span = trigger.querySelector("span"),
+            label = current ? current.textContent : "Choose a preset";
+          if (span.textContent !== label) span.textContent = label;
+        }
+      }
+    }
+    function closePicker() {
+      if ($("pickerSheet").open) $("pickerSheet").close();
+      if (activePicker) {
+        const trigger = $(activePicker + "Trigger");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.focus();
+      }
+      activePicker = null;
+    }
+    function openPicker(id) {
+      activePicker = id;
+      const select = $(id),
+        trigger = $(id + "Trigger");
+      $("pickerTitle").textContent =
+        id === "genreSelect"
+          ? "Category / genre"
+          : id === "movieSelect"
+            ? "Presets"
+            : "Preset sources";
+      const list = $("pickerOptions");
+      list.replaceChildren();
+      [...select.options].forEach((option) => {
+        if (!option.value) return;
+        const b = document.createElement("button");
+        b.className = "picker-option";
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(option.value === select.value));
+        b.textContent = option.textContent;
+        b.onclick = () => {
+          select.value = option.value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          syncPickerLabels();
+          closePicker();
+        };
+        b.onkeydown = (e) => {
+          if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+            e.preventDefault();
+            const choices = [...list.children],
+              i = choices.indexOf(b);
+            choices[
+              (i + (e.key === "ArrowDown" ? 1 : -1) + choices.length) %
+                choices.length
+            ].focus();
+          }
+        };
+        list.append(b);
+      });
+      trigger.setAttribute("aria-expanded", "true");
+      $("pickerSheet").showModal();
+      const current =
+        list.querySelector('[aria-checked="true"]') || list.firstElementChild;
+      if (current) current.focus();
+    }
+    for (const id of ["genreSelect", "movieSelect", "fetchSource"]) {
+      const select = $(id),
+        trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.id = id + "Trigger";
+      trigger.className = "picker-trigger";
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute(
+        "aria-label",
+        id === "genreSelect"
+          ? "Choose category"
+          : id === "movieSelect"
+            ? "Choose preset"
+            : "Choose preset source",
+      );
+      const label = document.createElement("span");
+      trigger.append(label);
+      trigger.onclick = () => openPicker(id);
+      select.parentNode.insertBefore(trigger, select);
+      select.hidden = true;
+      select.tabIndex = -1;
+    }
+    $("pickerSheet").addEventListener("click", (e) => {
+      if (e.target !== $("pickerSheet")) return;
+      const r = $("pickerSheet").getBoundingClientRect();
+      if (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      )
+        closePicker();
+    });
+    $("closePicker").onclick = closePicker;
+    $("pickerSheet").addEventListener("cancel", () => {
+      if (activePicker)
+        $(activePicker + "Trigger").setAttribute("aria-expanded", "false");
+      activePicker = null;
+    });
+    renderBands();
+    renderCustom();
+    if (native && typeof Native.requestState === "function") {
+      Native.requestState();
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) Native.requestState();
+      });
+    } else if (native) {
+      poll();
+      setInterval(() => {
+        if (!document.hidden) poll();
+      }, 1000);
+    }
+  
+const panes = Array.from(document.querySelectorAll("main > .pane"));
+const tabs = document.querySelectorAll("#dock button");
+function switchPage(index) {
+  panes.forEach((pane,i)=>pane.hidden=i!==[0,2,3,1][index]);
+  tabs.forEach((tab,i)=>tab.setAttribute("aria-current",i===index?"page":"false"));
+  window.scrollTo(0,0);
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>switchPage(i));
+tabs[0].setAttribute("aria-current","page");
+$("now").onclick=()=>switchPage(1);
+document.querySelectorAll("#shortcuts button").forEach(b=>b.onclick=()=>$("quick"+b.dataset.action).click());
+function syncMini(){
+  $("currentSound").textContent=$("profile").textContent;
+  $("mini").setAttribute("d",$("curve").getAttribute("d")||"");
+}
+const mirror=new MutationObserver(syncMini);
+mirror.observe($("profile"),{childList:true,subtree:true,characterData:true});
+mirror.observe($("curve"),{attributes:true,attributeFilter:["d"]});
+syncMini();
+</script>
+</html>

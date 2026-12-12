@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 def appVersion = new Properties()
 rootProject.file('version.properties').withInputStream { appVersion.load(it) }
-def releaseStore = System.getenv('CUVRA_KEYSTORE')
+def releaseStore = System.getenv('CURVA_KEYSTORE')
 
 android {
     namespace 'studio.airwave'
@@ -26,9 +26,9 @@ android {
         release {
             if (releaseStore) {
                 storeFile file(releaseStore)
-                storePassword System.getenv('CUVRA_STORE_PASSWORD')
-                keyAlias System.getenv('CUVRA_KEY_ALIAS')
-                keyPassword System.getenv('CUVRA_KEY_PASSWORD')
+                storePassword System.getenv('CURVA_STORE_PASSWORD')
+                keyAlias System.getenv('CURVA_KEY_ALIAS')
+                keyPassword System.getenv('CURVA_KEY_PASSWORD')
             }
         }
     }

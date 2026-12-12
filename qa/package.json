@@ -1,5 +1,5 @@
 {
-  "name": "cuvra-eq-ui-audit",
+  "name": "curva-eq-ui-audit",
   "private": true,
   "scripts": { "test": "node ui-audit.cjs" },
   "devDependencies": { "jsdom": "26.1.0" }

@@ -87,7 +87,7 @@ public class MainActivity
       connection.setConnectTimeout(10000);
       connection.setReadTimeout(15000);
       connection.setInstanceFollowRedirects(false);
-      connection.setRequestProperty("User-Agent", "CuvraEQ");
+      connection.setRequestProperty("User-Agent", "CurvaEQ");
       if (connection.getResponseCode() != 200) throw new java.io.IOException(
         "HTTP response"
       );
@@ -274,7 +274,7 @@ public class MainActivity
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
           .setType("application/json")
           .addCategory(Intent.CATEGORY_OPENABLE)
-          .putExtra(Intent.EXTRA_TITLE, "Cuvra-EQ-custom-presets.json");
+          .putExtra(Intent.EXTRA_TITLE, "Curva-EQ-custom-presets.json");
         try {
           startActivityForResult(intent, 12);
         } catch (ActivityNotFoundException e) {

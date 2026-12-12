@@ -1,6 +1,6 @@
 # Sound library and artwork
 
-The generic headphone illustration and launcher icon were created for Cuvra EQ. The public distribution uses original generic artwork for all recognized headphone models.
+The generic headphone illustration and launcher icon were created for Curva EQ. The public distribution uses original generic artwork for all recognized headphone models.
 
 ## All ten EasyEQ built-in curves
 
@@ -34,4 +34,4 @@ Native downloads use a background thread, TLS, connection/read timeouts, a 512 K
 
 Android's EQ range may further limit cuts. These changes preserve an approximate relative tonal balance and do not implement a true preamp, limiter, loudness normalization, surround decoder or dynamic range compression.
 
-The current APO snapshot includes Bass Boost, Cinematic, Gaming - Positional, Music - Balanced, Music - Warm, Nahimic - Balanced, Night - Low Volume, Reference, and Vocal and Podcast. Supported biquads: PK, LSC, HSC and HPQ. Thirty-three Cuvra EQ tonal defaults are authored locally, including twelve additional bass variants. The locally authored presets use cuts up to 3 dB and boosts up to 1.5 dB. They are listening presets and have no measured headphone calibration.
+The current APO snapshot includes Bass Boost, Cinematic, Gaming - Positional, Music - Balanced, Music - Warm, Nahimic - Balanced, Night - Low Volume, Reference, and Vocal and Podcast. Supported biquads: PK, LSC, HSC and HPQ. Thirty-three Curva EQ tonal defaults are authored locally, including twelve additional bass variants. The locally authored presets use cuts up to 3 dB and boosts up to 1.5 dB. They are listening presets and have no measured headphone calibration.

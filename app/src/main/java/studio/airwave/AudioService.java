@@ -203,7 +203,7 @@ public class AudioService extends Service {
     startForeground(
       1,
       new Notification.Builder(this, "audio")
-        .setContentTitle("Cuvra EQ")
+        .setContentTitle("Curva EQ")
         .setContentText("Audio processing controls")
         .setSmallIcon(R.drawable.ic_notification)
         .setContentIntent(launch)

@@ -1,14 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <defs>
-    <linearGradient id="tile" x2="1" y2="1">
-      <stop stop-color="#242b50"/><stop offset="1" stop-color="#0c1426"/>
-    </linearGradient>
-    <linearGradient id="headphones" x1="24" y1="26" x2="85" y2="79" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#b9fff0"/><stop offset=".55" stop-color="#79dedb"/><stop offset="1" stop-color="#a3a2ff"/>
-    </linearGradient>
-  </defs>
-  <rect x="5" y="5" width="98" height="98" rx="28" fill="url(#tile)" stroke="#465479"/>
-  <path d="M29,58 V51 C29,37 40,26 54,26 C68,26 79,37 79,51 V58" fill="none" stroke="url(#headphones)" stroke-width="6" stroke-linecap="round"/>
-  <path d="M30,54 H33 Q39,54 39,60 V73 Q39,79 33,79 H30 Q23,79 23,72 V61 Q23,54 30,54 Z M78,54 H75 Q69,54 69,60 V73 Q69,79 75,79 H78 Q85,79 85,72 V61 Q85,54 78,54 Z" fill="url(#headphones)"/>
-  <path d="M45,66 H49 L53,57 L57,73 L61,64 H64" fill="none" stroke="#f3fffe" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#DF0004"/><stop offset="1" stop-color="#C40005"/></linearGradient></defs>
+  <rect x="5" y="5" width="98" height="98" rx="28" fill="url(#tile)"/>
+  <path d="M29,58 V51 C29,37 40,26 54,26 C68,26 79,37 79,51 V58" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30,54 H33 Q39,54 39,60 V73 Q39,79 33,79 H30 Q23,79 23,72 V61 Q23,54 30,54 Z M78,54 H75 Q69,54 69,60 V73 Q69,79 75,79 H78 Q85,79 85,72 V61 Q85,54 78,54 Z" fill="#FFFFFF"/>
+  <path d="M45,66 H49 L53,57 L57,73 L61,64 H64" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

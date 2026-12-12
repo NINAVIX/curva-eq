@@ -1,10 +1,10 @@
-# Cuvra EQ
+# Curva EQ
 
-[Download the signed APK](https://github.com/NINAVIX/cuvra-eq/releases/download/v1.34/Cuvra-EQ-v1.34-release.apk) · [HTML preview](https://github.com/NINAVIX/cuvra-eq/releases/download/v1.34/Cuvra-EQ-v1.34-Preview.html) · [Release notes and source](https://github.com/NINAVIX/cuvra-eq/releases/tag/v1.34)
+[Open the interface preview](app/src/main/assets/index.html)
 
-Cuvra EQ is an independent Android equalizer with music, movie and speech presets, custom curves, and a headphone status card. It uses Android audio effects. Shared-output EQ, surround and Bluetooth battery reporting depend on the phone, output and playback app.
+Curva EQ is an independent Android equalizer with music, movie and speech presets, custom curves, and a headphone status card. It uses Android audio effects. Shared-output EQ, surround and Bluetooth battery reporting depend on the phone, output and playback app.
 
-The status card recognizes select Noise Airwave Max models by their Bluetooth names. Noise and Airwave Max identify compatible hardware. Cuvra EQ has no affiliation, sponsorship or endorsement from Noise or the phone manufacturers. The headphone illustrations are generic.
+The status card recognizes select Noise Airwave Max models by their Bluetooth names. Noise and Airwave Max identify compatible hardware. Curva EQ has no affiliation, sponsorship or endorsement from Noise or the phone manufacturers. The headphone illustrations are generic.
 
 ## Build
 
@@ -20,7 +20,7 @@ Open app/src/main/assets/index.html for a browser preview. Android audio and Blu
 
 ## Privacy
 
-Cuvra EQ has no accounts, ads, analytics, or developer-operated server. Presets, preferences and headphone status are processed on the device. Android grants access to the audio files and preset backups you select in its file picker. If you choose a cloud-backed file provider, that provider handles the file under its own terms.
+Curva EQ has no accounts, ads, analytics, or developer-operated server. Presets, preferences and headphone status are processed on the device. Android grants access to the audio files and preset backups you select in its file picker. If you choose a cloud-backed file provider, that provider handles the file under its own terms.
 
 Fetch presets makes HTTPS requests to GitHub. GitHub receives standard request information such as your IP address. The app does not include your audio, headphone status or custom presets in these requests. Remove local settings by clearing app storage or uninstalling the app. Backup files you explicitly exported are managed separately through your selected file provider.
 
@@ -30,9 +30,9 @@ The project code and original artwork use the MIT license in [LICENSE](LICENSE).
 
 ## Release signing
 
-Version 1.34 uses version code 37 and application ID studio.headphonecurvelab.eq.
+Version 1.37 uses version code 40 and application ID studio.headphonecurvelab.eq.
 
-Set CUVRA_KEYSTORE to the absolute path of your private keystore, CUVRA_STORE_PASSWORD to its password, CUVRA_KEY_ALIAS to its alias, and CUVRA_KEY_PASSWORD to its key password. Then run the release checks and build.
+Set CURVA_KEYSTORE to the absolute path of your private keystore, CURVA_STORE_PASSWORD to its password, CURVA_KEY_ALIAS to its alias, and CURVA_KEY_PASSWORD to its key password. Then run the release checks and build.
 
 ```sh
 gradle :app:lintRelease :app:testReleaseUnitTest :app:assembleRelease
