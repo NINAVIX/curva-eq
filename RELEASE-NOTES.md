@@ -1,3 +1,3 @@
-# Curva EQ 1.37
+# Curva EQ 1.39
 
-White headphones and waveform on a red background for the launcher and in-app logo.
+Tap or drag the glass selection across the bottom navigation. Supports reduced motion.
