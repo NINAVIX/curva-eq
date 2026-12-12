@@ -1,10 +1,27 @@
 plugins { id 'com.android.application' }
+
+def appVersion = new Properties()
+rootProject.file('version.properties').withInputStream { appVersion.load(it) }
 def releaseStore = System.getenv('CUVRA_KEYSTORE')
+
 android {
     namespace 'studio.airwave'
     compileSdk 35
-    defaultConfig { applicationId 'studio.headphonecurvelab.eq'; minSdk 26; targetSdk 35; versionCode 36; versionName '1.33'; testInstrumentationRunner (project.findProperty('auditRunner') ?: 'studio.airwave.DeviceAudit') }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+
+    defaultConfig {
+        applicationId 'studio.headphonecurvelab.eq'
+        minSdk 26
+        targetSdk 35
+        versionCode appVersion.getProperty('versionCode').toInteger()
+        versionName appVersion.getProperty('versionName')
+        testInstrumentationRunner (project.findProperty('auditRunner') ?: 'studio.airwave.DeviceAudit')
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
     signingConfigs {
         release {
             if (releaseStore) {
@@ -15,11 +32,13 @@ android {
             }
         }
     }
+
     buildTypes {
         release {
             if (releaseStore) signingConfig signingConfigs.release
         }
     }
 }
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 dependencies { testImplementation 'junit:junit:4.13.2' }

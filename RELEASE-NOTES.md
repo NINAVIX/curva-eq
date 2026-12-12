@@ -1,22 +1,23 @@
-# Cuvra EQ 1.33
+# Cuvra EQ 1.34
 
-Android 8 or newer with an up-to-date Android System WebView.
+## Improvements
 
-## Included
-
-- Music, movie, podcast, gaming and YouTube browser presets.
-- Custom EQ curves, saved favourites and preset backup import/export.
-- Four appearances with saved preferences and adjustable Glass Effect transparency.
-- Headphone connection and battery reporting when Android exposes them.
-- Cutout-aware layout and rendering timed by the Android display.
-- Original headphone artwork and bundled third-party preset notices.
+- Presets and A/B comparisons retain the full source curve across EQ band layouts and app restarts.
+- EQ settings are reapplied when effect control returns.
+- Temporary EQ and surround attachment failures use bounded retries.
+- System-wide preference is retained during session fallback.
+- Connection, output route and EQ enablement have separate status messages.
+- Audio-session broadcasts are validated against recorded owners and available sender identity.
+- Visible UI state is updated on events instead of the one-second native polling loop.
+- Java, UI scripts and tests are formatted for maintenance.
+- Release automation reads the shared version configuration and verifies prepared download checksums.
 
 ## Installation
 
-Install Cuvra-EQ-v1.33-release.apk. Android may ask you to allow installation from the app used to open the APK.
+Android 8 or newer with an updated Android System WebView.
 
-The release uses a dedicated signing key. Export custom presets from older debug builds before uninstalling them. Install this release and import that backup. Future releases signed with this key can update the release in place.
+This APK uses the same release signing key and application ID as version 1.33, so it can update that release in place. Older debug builds with a different certificate require exporting custom presets before uninstalling and reinstalling.
 
-## Device checks
+## Validation
 
-Shared-output EQ, browser audio, surround and battery reporting depend on the phone, headphones and player. This release has passed automated checks. Physical device playback and visual checks remain pending.
+Release lint, unit tests and UI/bridge regression checks are run for this release. Device acceptance tests are compiled. Physical headset recovery, browser playback and level-matched listening checks remain pending because no test phone is connected.

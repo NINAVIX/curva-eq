@@ -1,52 +1,79 @@
-name: Build Android APK
-on: [push, workflow_dispatch]
+name: Build and publish Cuvra EQ
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  apk:
+  android:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^versionName=//p' version.properties | tr -d '\r')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools'
+          packages: "platform-tools"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: "8.11.1"
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - run: gradle :app:lintDebug :app:testDebugUnitTest :app:assembleDebug --no-daemon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: qa/package-lock.json
+      - run: npm ci --prefix qa --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix qa
+      - run: gradle :app:lintRelease :app:testReleaseUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Cuvra-EQ-debug-APK
+          name: Cuvra-EQ-v${{ steps.version.outputs.version }}-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
   publish:
-    needs: apk
-    if: github.ref == 'refs/heads/main'
+    needs: android
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      VERSION: ${{ needs.android.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verify release downloads
+      - name: Verify signed release downloads
         working-directory: downloads
-        run: sha256sum -c Cuvra-EQ-v1.33-SHA256SUMS.txt
-      - name: Publish Cuvra EQ 1.33
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: sha256sum -c "Cuvra-EQ-v$VERSION-SHA256SUMS.txt"
+      - name: Publish app version
         run: |
-          if gh release view v1.33 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release v1.33 is already published."
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag is already published."
             exit 0
           fi
-          gh release create v1.33 \
-            downloads/Cuvra-EQ-v1.33-release.apk \
-            downloads/Cuvra-EQ-v1.33-Source.zip \
-            downloads/Cuvra-EQ-v1.33-SHA256SUMS.txt \
-            downloads/Cuvra-EQ-v1.33-Release-Notes.md \
+          gh release create "$tag" \
+            "downloads/Cuvra-EQ-v$VERSION-release.apk" \
+            "downloads/Cuvra-EQ-v$VERSION-Source.zip" \
+            "downloads/Cuvra-EQ-v$VERSION-Preview.html" \
+            "downloads/Cuvra-EQ-v$VERSION-SHA256SUMS.txt" \
+            "downloads/Cuvra-EQ-v$VERSION-Release-Notes.md" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Cuvra EQ 1.33" \
+            --title "Cuvra EQ $VERSION" \
             --notes-file RELEASE-NOTES.md

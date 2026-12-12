@@ -1,7 +1,6 @@
 # Cuvra EQ
 
-[Download Cuvra EQ 1.33 APK](https://github.com/NINAVIX/cuvra-eq/raw/refs/heads/main/downloads/Cuvra-EQ-v1.33-release.apk) · [Source ZIP](downloads/Cuvra-EQ-v1.33-Source.zip) · [Checksums](downloads/Cuvra-EQ-v1.33-SHA256SUMS.txt) · [Release notes](downloads/Cuvra-EQ-v1.33-Release-Notes.md)
-
+[Download the signed APK](https://github.com/NINAVIX/cuvra-eq/releases/download/v1.34/Cuvra-EQ-v1.34-release.apk) · [HTML preview](https://github.com/NINAVIX/cuvra-eq/releases/download/v1.34/Cuvra-EQ-v1.34-Preview.html) · [Release notes and source](https://github.com/NINAVIX/cuvra-eq/releases/tag/v1.34)
 
 Cuvra EQ is an independent Android equalizer with music, movie and speech presets, custom curves, and a headphone status card. It uses Android audio effects. Shared-output EQ, surround and Bluetooth battery reporting depend on the phone, output and playback app.
 
@@ -17,7 +16,7 @@ gradle :app:lintDebug :app:testDebugUnitTest :app:assembleDebug
 
 The debug APK is under app/build/outputs/apk/debug. It installs as studio.headphonecurvelab.eq. The app requires Android 8 or newer. For a signed release build, configure the signing environment variables described below.
 
-Open app/src/main/assets/index.html for a browser preview. Android audio and Bluetooth controls require the installed app. Run the preview tests with npm install followed by npm test from qa.
+Open app/src/main/assets/index.html for a browser preview. Android audio and Bluetooth controls require the installed app. Run the preview tests with npm ci followed by npm test from qa.
 
 ## Privacy
 
@@ -31,7 +30,7 @@ The project code and original artwork use the MIT license in [LICENSE](LICENSE).
 
 ## Release signing
 
-Version 1.33 uses version code 36 and application ID studio.headphonecurvelab.eq.
+Version 1.34 uses version code 37 and application ID studio.headphonecurvelab.eq.
 
 Set CUVRA_KEYSTORE to the absolute path of your private keystore, CUVRA_STORE_PASSWORD to its password, CUVRA_KEY_ALIAS to its alias, and CUVRA_KEY_PASSWORD to its key password. Then run the release checks and build.
 
@@ -52,3 +51,18 @@ Choose Noise Audio, Black AMOLED, Glass Effect or Solar. Solar draws visual insp
 The graphic EQ uses the bands exposed by Android. Browser YouTube presets are available for music and speech. Shared-output processing, external audio sessions, surround and battery reporting vary by device and browser. Presets are tonal preferences without measured headphone calibration. Physical device playback checks for this release are pending.
 
 The bundled presets and offline UI work without a network connection. The optional Fetch presets button retrieves reviewed source snapshots.
+## Audio reliability
+
+Presets retain their original frequencies and gains. Android bands are derived from that source each time a device layout changes. Editing a displayed band creates a custom curve on the displayed frequencies. Existing preset backups still import, and new custom backups retain the full source curve.
+
+The System-wide EQ switch records the requested mode. If the device rejects shared-output processing, the effective session fallback is displayed separately. Transient attachment errors have three bounded retries, and route changes permit a fresh attempt. Returning EQ control triggers reapplication of the saved curve.
+
+Audio, headphone and display updates are delivered to the WebView on changes while the activity is visible. Connected headphones, Android's reported output route and effect enablement are displayed separately. Browser signal processing still requires an audible device check.
+
+Audio-session broadcasts require a valid session ID and package name. Close requests must match the recorded owner. Sender identity is checked when Android provides it. Older broadcasts provide declared ownership only.
+
+## Versioning and CI
+
+The app version and version code are defined in version.properties. GitHub Actions runs the UI checks, release lint, release unit tests and APK compilation. After those checks pass on main, the publish job verifies the prepared signed download checksums and publishes the version named in version.properties. An already published version is retained.
+
+Generate the signed APK and matching source archive locally before updating the prepared downloads for a new version. Keep the release signing key outside the repository.
