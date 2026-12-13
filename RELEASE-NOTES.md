@@ -1,3 +1,3 @@
-# Curva EQ 1.39
+# Curva EQ 1.41
 
-Tap or drag the glass selection across the bottom navigation. Supports reduced motion.
+Improved readability in Noise Audio and Solar, including the headphone card, presets, dialogs and navigation.

@@ -1995,7 +1995,7 @@ html body main .hero{border-radius:28px;padding:20px;min-height:184px;background
 html body main .hero :is(h2,.tag,small,.route){color:#fff}
 html body main .hero .device-pill{background:#10162c;color:white}
 html body main .hero .product-photo{height:146px;width:39%;right:3%;top:6px;transform:rotate(12deg);opacity:1}
-.hero:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 81% 34%,transparent 0 9px,#cbcaff33 10px,transparent 11px);mask-image:linear-gradient(90deg,transparent 30%,black);z-index:-1;pointer-events:none}
+html:not(.glass) .hero:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 81% 34%,transparent 0 9px,#cbcaff33 10px,transparent 11px);mask-image:linear-gradient(90deg,transparent 30%,black);z-index:-1;pointer-events:none}
 html body main .card{border-radius:24px;padding:18px}
 .pane h3,.pane>h2{letter-spacing:-.7px;font-size:21px}
 #listeningSession{display:flex;flex-direction:column}
@@ -2008,7 +2008,7 @@ html body main .card{border-radius:24px;padding:18px}
     body main { --gutter:clamp(12px,4vw,20px); padding:16px var(--gutter) 108px }
     body main .app-header { padding:10px 14px; gap:12px; margin:0 0 16px; min-height:66px }
     body main .app-brand { gap:10px }
-    html body main .app-header #help { position:static; flex:0 0 44px; width:44px; height:44px; min-height:44px; margin:0; padding:0; display:grid; place-items:center; font-size:20px; box-shadow:none }
+    html body main .app-header #help { position:relative; inset:auto; isolation:isolate; flex:0 0 44px; width:44px; height:44px; min-height:44px; margin:0; padding:0; display:grid; place-items:center; font-size:20px; box-shadow:none }
     body main .pane:not([hidden]) { display:flex; flex-direction:column; gap:16px }
     body main .pane > * { margin-block:0!important; min-width:0 }
     body main .pane > [hidden],body main .pane > #customList:empty { display:none!important }
@@ -2072,7 +2072,38 @@ html body main .card{border-radius:24px;padding:18px}
     @media(prefers-reduced-motion:reduce){
       #dock .lens,#dock.tracking .lens,#dock button svg{transition:none;--stretch:1;--lift:1}
     }
-  </style>
+  
+    /* Pair foregrounds with the two light palettes, including native form states. */
+    :root[data-theme="noise"] {
+      --text:#152839; --muted:#405565; --cyan:#104da6;
+      --hero:#edf4fc; --selected:#dfedff; --line:#c4d1de;
+    }
+    :root[data-theme="solar"] {
+      --text:#17271c; --muted:#405443; --cyan:#203f9a;
+      --hero:#eff5dd; --selected:#e8f4cc; --line:#c8d3bb;
+    }
+    :root:is([data-theme="noise"],[data-theme="solar"]) { color-scheme:light }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main .hero { color:var(--text);background:var(--hero) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main .hero :is(h2,.tag,small,.route) { color:var(--muted) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main .hero h2 { color:var(--text) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main .hero .route { font-size:13px;line-height:1.5;overflow-wrap:anywhere }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main .hero .device-pill { color:#fff;background:#14223b }
+    :root:is([data-theme="noise"],[data-theme="solar"]) .device-pill .dot { background:#72efd0 }
+    :root:is([data-theme="noise"],[data-theme="solar"]) .device-pill.off .dot { background:#ced7e4 }
+    :root:is([data-theme="noise"],[data-theme="solar"]) :is(.sub,.label,.preset small,.band small,.help-section p,.preview-controls small) { color:var(--muted);line-height:1.45 }
+    :root:is([data-theme="noise"],[data-theme="solar"]) .preview-controls small,:root:is([data-theme="noise"],[data-theme="solar"]) .appearance summary .label { font-size:11px;letter-spacing:.6px }
+    :root:is([data-theme="noise"],[data-theme="solar"]) :is(.preset,.theme-choice,.picker-option,.picker-trigger,select,option,textarea,input:not([type=range]),dialog) { color:var(--text);background-color:var(--card) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) :is(.preset.selected,.theme-choice[aria-checked=true],.picker-option[aria-checked=true],button[aria-pressed=true]:not(.primary)) { background:var(--selected);color:var(--text);border-color:var(--cyan) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) :is(input,textarea)::placeholder { color:var(--muted);opacity:1 }
+    :root:is([data-theme="noise"],[data-theme="solar"]) button:disabled:not(.switch) { opacity:1;color:var(--muted);background:var(--button);border-style:dashed }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main #dock { --density:96% }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main #dock button { opacity:1 }
+    :root:is([data-theme="noise"],[data-theme="solar"]) :is(.status,.toast,.band output,.help-section a) { color:var(--cyan) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) :is(button,select,input,textarea,summary,a):focus-visible { outline:2px solid var(--cyan);outline-offset:2px }
+    :root:is([data-theme="noise"],[data-theme="solar"]) body main #start { color:white!important;background:var(--cyan)!important }
+    :root:is([data-theme="noise"],[data-theme="solar"]) .switch[aria-checked=true] { background:var(--cyan) }
+    :root:is([data-theme="noise"],[data-theme="solar"]) .switch[aria-checked=true]::after { background:white }
+</style>
   <main>
     <header class="app-header">
       <div class="app-brand">
@@ -2174,7 +2205,7 @@ html body main .card{border-radius:24px;padding:18px}
       <button class="wide" id="bt">Bluetooth settings ↗</button>
     </section>
 
-    </div><div class="pane" hidden><h2>Settings</h2><button id="aboutOpen" aria-haspopup="dialog"><img src="headphone-mark.svg" alt="" width="40" height="40"><span>About me<small>NINAVIX · Curva EQ 1.39</small></span><span aria-hidden="true">›</span></button><details open class="appearance card" id="appearancePanel">
+    </div><div class="pane" hidden><h2>Settings</h2><button id="aboutOpen" aria-haspopup="dialog"><img src="headphone-mark.svg" alt="" width="40" height="40"><span>About me<small>NINAVIX · Curva EQ 1.41</small></span><span aria-hidden="true">›</span></button><details open class="appearance card" id="appearancePanel">
       <summary>
         <b>Appearance</b
         ><span class="label" id="appearanceLabel">Glass Effect</span>
@@ -2497,7 +2528,7 @@ html body main .card{border-radius:24px;padding:18px}
   
   <dialog id="aboutPage" aria-labelledby="aboutTitle">
     <header><h2 id="aboutTitle">About me</h2><button id="aboutClose" aria-label="Close About me" autofocus>×</button></header>
-    <div class="identity"><img width="68" height="68" src="headphone-mark.svg" alt=""><div><h3>Curva EQ</h3>Version 1.39 · Build 42</div></div>
+    <div class="identity"><img width="68" height="68" src="headphone-mark.svg" alt=""><div><h3>Curva EQ</h3>Version 1.41 · Build 44</div></div>
     <p>Created by <strong>NINAVIX</strong>. Curva EQ is an independent Android equalizer for music, movies and speech.</p>
     <nav aria-label="Project and support"><a href="https://github.com/NINAVIX" target="_blank" rel="noopener noreferrer">Developer profile<span aria-hidden="true">↗</span></a><a href="https://github.com/NINAVIX/curva-eq/releases/latest" target="_blank" rel="noopener noreferrer">Check for updates<span aria-hidden="true">↗</span></a><a href="https://github.com/NINAVIX/curva-eq/issues/new" target="_blank" rel="noopener noreferrer">Report a bug or request a feature<span aria-hidden="true">↗</span></a><a href="https://github.com/NINAVIX/curva-eq" target="_blank" rel="noopener noreferrer">Source code<span aria-hidden="true">↗</span></a><a href="https://github.com/NINAVIX/curva-eq/blob/main/SOURCES.md" target="_blank" rel="noopener noreferrer">Preset credits<span aria-hidden="true">↗</span></a></nav>
     <details><summary>Privacy and permissions</summary>

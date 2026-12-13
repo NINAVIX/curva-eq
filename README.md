@@ -30,7 +30,7 @@ The project code and original artwork use the MIT license in [LICENSE](LICENSE).
 
 ## Release signing
 
-Version 1.39 uses version code 42 and application ID studio.headphonecurvelab.eq.
+Version 1.41 uses version code 44 and application ID studio.headphonecurvelab.eq.
 
 Set CURVA_KEYSTORE to the absolute path of your private keystore, CURVA_STORE_PASSWORD to its password, CURVA_KEY_ALIAS to its alias, and CURVA_KEY_PASSWORD to its key password. Then run the release checks and build.
 
